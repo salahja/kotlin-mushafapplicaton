@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.activity.result.launch
 import androidx.activity.viewModels
 import androidx.annotation.OptIn
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -82,6 +83,7 @@ class MainActivity : BaseActivity() {
         checkStorageAndDatabase()
     }
 
+    @RequiresApi(Build.VERSION_CODES.GINGERBREAD)
     private fun initPreferences() {
         val sp = PreferenceManager.getDefaultSharedPreferences(this)
         if (sp.getInt("spl", 0) != 1) {

@@ -236,6 +236,7 @@ class GatherAll {
         augmentedFormula: String?,
                         ): MazeedResult? {
         return buildMazeedList(verbmood!!, verbroot!!, augmentedFormula!!)
+
     }
 
     private fun buildUnaugmentedListsols(verbmood: String, verbroot: String): ArrayList<ArrayList<*>> {
@@ -987,26 +988,28 @@ class GatherAll {
         val verbDetailsList = mutableListOf<VerbDetails>()
 
         // Conjugate Madhi (past) and Madhimajhool (passive past)
-        val madhi = AugmentedActivePastConjugator.instance.createVerbList(augmentedRoot, augmentedFormula.toInt())
 
-        val madhiMajhool = AugmentedPassivePastConjugator.instance.createVerbList(augmentedRoot, augmentedFormula.toInt())
+        val madhi = AugmentedActivePastConjugator.instance.createVerbList(augmentedRoot, augmentedRoot.form!!.toInt())
+       // val madhi = AugmentedActivePastConjugator.instance.createVerbList(augmentedRoot, augmentedFormula.toInt())
+
+        val madhiMajhool = AugmentedPassivePastConjugator.instance.createVerbList(augmentedRoot, augmentedRoot.form!!.toInt())
 
         // Handle different moods for Mudharay (present) and MudharayMajhool (passive present)
-        val mudharay = getMudharayConjugation(verbMood, augmentedRoot, augmentedFormula.toInt(), true)
-        val mudharayMajhool = getMudharayConjugation(verbMood, augmentedRoot, augmentedFormula.toInt(), false)
+        val mudharay = getMudharayConjugation(verbMood, augmentedRoot, augmentedRoot.form!!.toInt(), true)
+        val mudharayMajhool = getMudharayConjugation(verbMood, augmentedRoot, augmentedRoot.form!!.toInt(), false)
 
         // Process Amr and NahiAmr conjugations
-        val amr = AugmentedImperativeConjugator.instance.notEmphsizedConjugator.createVerbList(augmentedRoot, augmentedFormula.toInt())
-        val nahiAmr = AugmentedActivePresentConjugator.instance.jussiveConjugator.createVerbList(augmentedRoot, augmentedFormula.toInt())
+        val amr = AugmentedImperativeConjugator.instance.notEmphsizedConjugator.createVerbList(augmentedRoot, augmentedRoot.form!!.toInt())
+        val nahiAmr = AugmentedActivePresentConjugator.instance.jussiveConjugator.createVerbList(augmentedRoot, augmentedRoot.form!!.toInt())
 
         // Modify and apply conjugations
         madhiMudharayList.addAll(getModifiedConjugations(madhi, madhiMajhool, mudharay, mudharayMajhool, augmentedRoot, rule))
 
         // Process IsmFael and IsmMafool
         val instance1 = AugmentedTrilateralActiveParticipleConjugator.instance
-        val ismFaelList = getModifiedActiveNouns(AugmentedTrilateralActiveParticipleConjugator.instance, augmentedRoot, augmentedFormula.toInt(), rule)
+        val ismFaelList = getModifiedActiveNouns(AugmentedTrilateralActiveParticipleConjugator.instance, augmentedRoot,augmentedRoot.form!!.toInt(), rule)
 
-        val ismMafoolList = getModifiedPassiveNouns(AugmentedTrilateralPassiveParticipleConjugator.instance, augmentedRoot, augmentedFormula.toInt(), rule)
+        val ismMafoolList = getModifiedPassiveNouns(AugmentedTrilateralPassiveParticipleConjugator.instance, augmentedRoot, augmentedRoot.form!!.toInt(), rule)
 
 
         skabeerIsmList.addAll(listOf(ismFaelList, ismMafoolList))
@@ -1189,7 +1192,7 @@ class GatherAll {
 
         // Generate active participle (Ism Fael)
         val ismFaelList = AugmentedTrilateralActiveParticipleConjugator.instance
-            .createNounList(augmentedRoot, augmentedFormula.toInt())
+            .createNounList(augmentedRoot, augmentedRoot.form!!.toInt())
 
         val conjResult = org.sj.nounConjugation.trilateral.augmented.modifier.activeparticiple.ActiveParticipleModifier.instance.build(
             augmentedRoot, rule.kov, augmentedRoot.form!!.toInt(), ismFaelList, true
@@ -1198,7 +1201,7 @@ class GatherAll {
 
         // Generate passive participle (Ism Mafool)
         val ismMafoolList = AugmentedTrilateralPassiveParticipleConjugator.instance
-            .createNounList(augmentedRoot, augmentedFormula.toInt())
+            .createNounList(augmentedRoot, augmentedRoot.form!!.toInt())
 
         val ismmafoolResult = org.sj.nounConjugation.trilateral.augmented.modifier.activeparticiple.ActiveParticipleModifier.instance.build(
             augmentedRoot, rule.kov, augmentedRoot.form!!.toInt(), ismMafoolList, true
@@ -1605,13 +1608,13 @@ class GatherAll {
         }
         return finalList
     }*/
-/*    private fun buildMazeedListold(
+    private fun buildMazeedListold(
         verbmood: String,
         verbroot: String,
         augmentedFormula: String,
     ): ArrayList<ArrayList<*>> {
         val augmentedRoot =
-            OSarfDictionary.instance.getAugmentedTrilateralRoot(verbroot, augmentedFormula)
+            SarfDictionaryAmended.instance.getAugmentedTrilateralRoot(verbroot, augmentedFormula)
         var ismFael: List<*>
         var ismMafool: List<*>
         var madhimajhool: List<*>
@@ -1805,7 +1808,7 @@ class GatherAll {
             return finalList//buildAugmentedLists
         }
         return finalList
-    }*/
+    }
 
 /*
     fun buildMazeedParticiplesold(

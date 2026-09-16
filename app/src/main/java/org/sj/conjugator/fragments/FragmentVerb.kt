@@ -74,7 +74,7 @@ class FragmentVerb : Fragment() {
   // These TextViews are taken to make visible and
   // invisible along with FABs except parent FAB's action
 
- // private var mainViewModel: QuranViewModel by viewModels()
+  private val mainViewModel: QuranViewModel by viewModels()
 
   // to check whether sub FABs are visible or not
   private var isAllFabsVisible: Boolean? = null
@@ -126,7 +126,6 @@ class FragmentVerb : Fragment() {
     presentPassiveButton.visibility = View.GONE
     presentActiveActionText.visibility = View.GONE
     presentPassiveActionText.visibility = View.GONE
-    val mainViewModel: QuranViewModel by viewModels()
     // Set the Extended floating action button to
     // shrinked state initially
     callButton.shrink()
@@ -422,25 +421,32 @@ class FragmentVerb : Fragment() {
   }
 
   private fun setUparrays(view: View, mainViewModel: QuranViewModel): ArrayList<ArrayList<*>> {
+    recyclerView = view.findViewById(R.id.sarfrecview)
     if (isUnAugmented) {
       ninitThulathiAdapter()
     } else {
       initMazeedAdapter()
 
     }
-    recyclerView = view.findViewById(R.id.sarfrecview)
     return skabeer
   }
 
   private fun initMazeedAdapter( ) {
-    val mainViewModel: QuranViewModel by viewModels()
     mazeedlisting = GatherAll.instance.getMazeedListing(verbmood, verbroot, augmentedFormula)
     val utils= VerbDatabaseUtils(requireContext())
     val quranicVerb = utils.rootMeaningFilterByFrom(verbroot.toString(),
       "I"
     )
-    val verbCorpusList =
-      mainViewModel.getVerbRootBySurahAyahWord(surahid!!.toInt(),ayahnumber!!.toInt(), wordNo!!.toInt()).value// from verbcorpus table
+    
+    val sId = surahid?.toIntOrNull()
+    val aId = ayahnumber?.toIntOrNull()
+    val wNo = wordNo?.toIntOrNull()
+
+    val verbCorpusList = if (sId != null && aId != null && wNo != null) {
+      mainViewModel.getVerbRootBySurahAyahWord(sId, aId, wNo).value
+    } else {
+      null
+    }
 
     val conjugationMap: MadhiMudharay =
       VerbConjugator.conjugateEnglish(quranicVerb,verbCorpusList,
@@ -448,21 +454,28 @@ class FragmentVerb : Fragment() {
 
     val sk: MazeedVerbSarfKabeerAdapter =
       MazeedVerbSarfKabeerAdapter(mazeedlisting, requireContext())
-    recyclerView!!.adapter = sk
-    recyclerView!!.setHasFixedSize(true)
-    recyclerView!!.layoutManager = LinearLayoutManager(context)
+    recyclerView?.adapter = sk
+    recyclerView?.setHasFixedSize(true)
+    recyclerView?.layoutManager = LinearLayoutManager(context)
   }
 
   private fun ninitThulathiAdapter() {
     mujarradListing = GatherAll.instance.getMujarradListing(verbmood, verbroot, unaugmentedFormula)
-    val mainViewModel: QuranViewModel by viewModels()
 
     val utils= VerbDatabaseUtils(requireContext())
     val quranicVerb = utils.rootMeaningFilterByFrom(verbroot.toString(),
       "0"
     )
-    val verbCorpusList =
-      mainViewModel.getVerbRootBySurahAyahWord(surahid!!.toInt(),ayahnumber!!.toInt(), wordNo!!.toInt()).value// from verbcorpus table
+
+    val sId = surahid?.toIntOrNull()
+    val aId = ayahnumber?.toIntOrNull()
+    val wNo = wordNo?.toIntOrNull()
+
+    val verbCorpusList = if (sId != null && aId != null && wNo != null) {
+      mainViewModel.getVerbRootBySurahAyahWord(sId, aId, wNo).value
+    } else {
+      null
+    }
 
     val conjugationMap: MadhiMudharay =
       VerbConjugator.conjugateEnglish(quranicVerb,verbCorpusList,
@@ -470,9 +483,9 @@ class FragmentVerb : Fragment() {
 
     //  mujarradListing.removeAt(0)
     val ska = MujarradVerbSarfKabeerAdapter(mujarradListing, requireContext())
-    recyclerView!!.adapter = ska
-    recyclerView!!.setHasFixedSize(true)
-    recyclerView!!.layoutManager = LinearLayoutManager(context)
+    recyclerView?.adapter = ska
+    recyclerView?.setHasFixedSize(true)
+    recyclerView?.layoutManager = LinearLayoutManager(context)
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

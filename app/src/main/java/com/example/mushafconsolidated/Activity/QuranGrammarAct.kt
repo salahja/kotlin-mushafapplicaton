@@ -897,7 +897,9 @@ private var preferences=""
       }
     }
   }
-  @OptIn(UnstableApi::class)
+
+    @androidx.annotation.OptIn(UnstableApi::class)
+    @OptIn(UnstableApi::class)
   private fun bysurahtonew(
     dialog: AlertDialog,
     coroutineScope: CoroutineScope,
@@ -1025,7 +1027,8 @@ private var preferences=""
     }
   }
 
-  @OptIn(UnstableApi::class)
+    @androidx.annotation.OptIn(UnstableApi::class)
+    @OptIn(UnstableApi::class)
   private fun handleDataLoadError(e: Exception) {
     Log.e("QuranGrammarAct", "Error loading surah data", e)
     Toast.makeText(
