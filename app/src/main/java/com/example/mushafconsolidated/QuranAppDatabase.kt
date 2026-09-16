@@ -2,6 +2,8 @@ package com.example.mushafconsolidated
 
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -79,7 +81,6 @@ import com.example.mushafconsolidated.Entities.surahsummary
 
 import com.example.mushafconsolidated.settingsimport.Constants.Companion.DATABASENAME
 import database.Dao.NamesDao
-import database.Dao.quranVerbDao
 import database.entity.AllahNames
 import mufradat.MufradatDao
 import mufradat.MufradatEntity
@@ -294,40 +295,74 @@ abstract class QuranAppDatabase : RoomDatabase() {
 
 
         private var quranAppDatabaseInstance: QuranAppDatabase? = null
+        private const val MIN_DB_SIZE = 250L * 1024L * 1024L // 250MB
+
+        fun isDatabaseValid(file: File): Boolean {
+            if (!file.exists() || file.length() < MIN_DB_SIZE) return false
+            return try {
+                val db = SQLiteDatabase.openDatabase(
+                    file.absolutePath,
+                    null,
+                    SQLiteDatabase.OPEN_READONLY
+                )
+                val isOk = db.isDatabaseIntegrityOk
+                db.close()
+                isOk
+            } catch (e: Exception) {
+                false
+            }
+        }
+
+        private fun buildDatabase(context: Context, mainDatabase: File): QuranAppDatabase {
+            val builder = Room.databaseBuilder(
+                context.applicationContext,
+                QuranAppDatabase::class.java, "qurangrammar.db"
+            )
+                .fallbackToDestructiveMigration()
+                .addCallback(initialCallBack)
+                .allowMainThreadQueries()
+
+            if (mainDatabase.exists()) {
+                builder.createFromFile(mainDatabase)
+            }
+            return builder.build()
+        }
 
         @Synchronized
         fun getInstance(context: Context): QuranAppDatabase? {
-            val FILEPATH =
-                context.getExternalFilesDir(null)!!.absolutePath + "/" + context.resources.getString(
-                    R.string.app_folder_path
-                )
             if (null == quranAppDatabaseInstance) {
-                val mainDatabase = File("$FILEPATH/$DATABASENAME")
-            /*    quranAppDatabaseInstance = Room.databaseBuilder(
-                                 context,
-                                 QuranAppDatabase::class.java, "qurangrammar.db"
-                             )
-                                 .createFromAsset("databases/qurangrammar.db")
-                                 .fallbackToDestructiveMigration()
-                                 .addCallback(initialCallBack)
-                                 .allowMainThreadQueries()
-                                 .build()
-*/
+                val appDir = context.getExternalFilesDir("Mushafapplication")
+                    ?: File(context.getExternalFilesDir(null), "Mushafapplication")
+                val mainDatabase = File(appDir, DATABASENAME)
 
+                try {
+                    quranAppDatabaseInstance = buildDatabase(context, mainDatabase)
+                    quranAppDatabaseInstance?.openHelper?.writableDatabase
+                } catch (e: Exception) {
+                    Log.e("QuranAppDatabase", "Database corruption detected. Resetting database.", e)
+                    try {
+                        quranAppDatabaseInstance?.close()
+                    } catch (_: Exception) {}
+                    quranAppDatabaseInstance = null
 
+                    context.applicationContext.deleteDatabase("qurangrammar.db")
 
-               quranAppDatabaseInstance = Room.databaseBuilder(
-                    context,
-                    QuranAppDatabase::class.java, "qurangrammar.db"
-                )
-                    .createFromFile(mainDatabase) //          .fallbackToDestructiveMigration()
-                    .addCallback(initialCallBack)
-                    .allowMainThreadQueries()
-                    .build()
+                    if (mainDatabase.exists() && !isDatabaseValid(mainDatabase)) {
+                        mainDatabase.delete()
+                    }
 
+                    if (mainDatabase.exists() && isDatabaseValid(mainDatabase)) {
+                        try {
+                            quranAppDatabaseInstance = buildDatabase(context, mainDatabase)
+                            quranAppDatabaseInstance?.openHelper?.writableDatabase
+                        } catch (e2: Exception) {
+                            Log.e("QuranAppDatabase", "Failed to recreate database after cleanup", e2)
+                            quranAppDatabaseInstance = null
+                        }
+                    }
+                }
             }
-             return quranAppDatabaseInstance
-            //   return quranAppDatabaseInstanceasset;
+            return quranAppDatabaseInstance
         }
 
 

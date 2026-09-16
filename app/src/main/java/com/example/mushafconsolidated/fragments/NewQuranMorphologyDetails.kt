@@ -55,7 +55,9 @@ open class NewQuranMorphologyDetails(
                 vbdetail["wazan"]="N"
             }
           else  if (verbcorpusform!!.size > 0) {
-                if (!verbcorpusform!![0].form.equals("I")) {
+                val form = verbcorpusform!![0].form
+                if (!form.equals("I", ignoreCase = true)){
+               //  if (!verbcorpusform!![0].form.equals("I")) {
                     val mform: String? = verbcorpusform!![0].form
                     convertForms(mform)
                     vbdetail["formnumber"] = mform

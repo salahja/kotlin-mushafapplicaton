@@ -335,7 +335,10 @@ class QuranViewModel @Inject constructor(
         return allquran
     }
 
-
+    // In MainViewModel
+    suspend fun getQuranBySurahDirect(cid: Int): List<QuranEntity> {
+        return quranRepository.getsurahbychap(cid)
+    }
 
     fun getQuranCorpusWbwbyroot(root: String): LiveData<List<CorpusEntity>> {
 

@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.activity.result.launch
 import androidx.activity.viewModels
 import androidx.annotation.OptIn
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -27,6 +28,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.recyclerview.widget.RecyclerView
 import androidx.window.layout.WindowMetricsCalculator
 
+import com.example.mushafconsolidated.QuranAppDatabase
 import com.example.mushafconsolidated.R
 import com.example.mushafconsolidated.settingsimport.Constants.Companion.DATABASENAME
 import com.example.mushafconsolidated.settingsimport.Constants.Companion.DATABASEZIP
@@ -82,6 +84,7 @@ class MainActivity : BaseActivity() {
         checkStorageAndDatabase()
     }
 
+    @RequiresApi(Build.VERSION_CODES.GINGERBREAD)
     private fun initPreferences() {
         val sp = PreferenceManager.getDefaultSharedPreferences(this)
         if (sp.getInt("spl", 0) != 1) {
@@ -100,10 +103,14 @@ class MainActivity : BaseActivity() {
                 newquran = File(appDir, DATABASENAME)
 
                 when {
-                    newquran?.exists() == true -> {
+                    newquran?.exists() == true && QuranAppDatabase.isDatabaseValid(newquran!!) -> {
                         launchQuranGrammarActivity()
                     }
                     else -> {
+                        if (newquran?.exists() == true) {
+                            newquran?.delete()
+                        }
+                        deleteDatabase("qurangrammar.db")
                         checkStoragePermission()
                     }
                 }
@@ -177,7 +184,7 @@ class MainActivity : BaseActivity() {
     }
     @Throws(IOException::class)
     private suspend fun validateFilesAndDownload() {
-        if (newquran?.exists() != true) {
+        if (newquran?.exists() != true || !QuranAppDatabase.isDatabaseValid(newquran!!)) {
             copyDatabase()
         }
         launchQuranGrammarActivity()
@@ -190,13 +197,15 @@ class MainActivity : BaseActivity() {
 
             val databaseFile = File(appDir, DATABASEZIP).apply {
                 parentFile?.mkdirs()
-                if (!exists()) createNewFile()
+                if (exists()) delete()
+                createNewFile()
             }
 
             // Copy from assets
             assets.open(DATABASEZIP).use { input ->
                 FileOutputStream(databaseFile).use { output ->
                     input.copyTo(output)
+                    output.flush()
                 }
             }
 
@@ -205,33 +214,51 @@ class MainActivity : BaseActivity() {
 
             // Verify extraction
             val extractedDb = File(appDir, DATABASENAME)
-            if (!extractedDb.exists() || extractedDb.length() < MIN_DB_SIZE) {
-                throw IOException("Database extraction incomplete")
+            if (!extractedDb.exists() || !QuranAppDatabase.isDatabaseValid(extractedDb)) {
+                if (extractedDb.exists()) extractedDb.delete()
+                throw IOException("Database extraction incomplete or file is corrupt")
             }
         }
     }
 
-    private suspend fun extractDatabase(zipFile: File, targetDir: File) {
-        SevenZFile(zipFile).use { sevenZFile ->
-            val buffer = ByteArray(8 * 1024 * 1024) // 8MB buffer
-            var entry: SevenZArchiveEntry?
+    private fun extractDatabase(zipFile: File, targetDir: File) {
+        val targetDb = File(targetDir, DATABASENAME)
+        if (targetDb.exists()) {
+            targetDb.delete()
+        }
+        deleteDatabase("qurangrammar.db")
 
-            while (sevenZFile.nextEntry.also { entry = it } != null) {
-                if (entry?.isDirectory == true) continue
+        try {
+            SevenZFile(zipFile).use { sevenZFile ->
+                val buffer = ByteArray(8 * 1024 * 1024) // 8MB buffer
+                var entry: SevenZArchiveEntry?
 
-                val outputFile = File(targetDir, entry?.name ?: continue).apply {
-                    parentFile?.mkdirs()
-                }
+                while (sevenZFile.nextEntry.also { entry = it } != null) {
+                    if (entry?.isDirectory == true) continue
 
-                FileOutputStream(outputFile).use { output ->
-                    var bytesRead: Int
-                    while (sevenZFile.read(buffer).also { bytesRead = it } != -1) {
-                        output.write(buffer, 0, bytesRead)
+                    val outputFile = File(targetDir, entry?.name ?: continue).apply {
+                        parentFile?.mkdirs()
+                    }
+
+                    FileOutputStream(outputFile).use { output ->
+                        var bytesRead: Int
+                        while (sevenZFile.read(buffer).also { bytesRead = it } != -1) {
+                            output.write(buffer, 0, bytesRead)
+                        }
+                        output.flush()
                     }
                 }
             }
+        } catch (e: Exception) {
+            if (targetDb.exists()) {
+                targetDb.delete()
+            }
+            throw e
+        } finally {
+            if (zipFile.exists()) {
+                zipFile.delete()
+            }
         }
-        zipFile.delete()
     }
 
     private fun launchQuranGrammarActivity() {
@@ -312,7 +339,6 @@ class MainActivity : BaseActivity() {
     companion object {
         private const val REQUEST_READ_MEDIA_IMAGES = 101
         private const val REQUEST_READ_EXTERNAL_STORAGE = 102
-        private const val MIN_DB_SIZE = 250 * 1024 * 1024 // 250MB
     }
 }
 

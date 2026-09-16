@@ -5,8 +5,10 @@ import com.example.mushafconsolidated.QuranAppDatabase
 
 object Graph {
 
-    lateinit var db:QuranAppDatabase
-        private set
+    private var appContext: Context? = null
+
+    val db: QuranAppDatabase
+        get() = QuranAppDatabase.getInstance(appContext!!)!!
 
     val repository by lazy {
 
@@ -21,7 +23,7 @@ object Graph {
     }
 
     fun provide(context: Context){
-        db= QuranAppDatabase.getInstance(context)!!
+        appContext = context.applicationContext
     }
 
 }

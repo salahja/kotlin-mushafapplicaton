@@ -5,8 +5,10 @@ import database.VerbDatabase
 
 object VerbGraph {
 
-    lateinit var db:VerbDatabase
-        private set
+    private var appContext: Context? = null
+
+    val db: VerbDatabase
+        get() = VerbDatabase.getInstance(appContext!!)!!
 
     val repository by lazy {
 
@@ -31,7 +33,7 @@ object VerbGraph {
 
 
     fun provide(context: Context){
-        db = VerbDatabase.getInstance(context)!!
+        appContext = context.applicationContext
     }
 
 }

@@ -1,6 +1,7 @@
 package database
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Database
 import androidx.room.Room.databaseBuilder
 import androidx.room.RoomDatabase
@@ -50,18 +51,39 @@ abstract class VerbDatabase : RoomDatabase() {
             }
         }
 
+        private fun buildDatabase(context: Context): VerbDatabase {
+            return databaseBuilder(
+                context.applicationContext,
+                VerbDatabase::class.java, "v3-conjugator.db"
+            )
+                .createFromAsset("databases/v3-conjugator.db")
+                .fallbackToDestructiveMigration()
+                .addCallback(initialCallBack)
+                .allowMainThreadQueries()
+                .build()
+        }
+
         @Synchronized
         fun getInstance(context: Context?): VerbDatabase? {
-            if (null == verbDatabaseInstance) {
-                verbDatabaseInstance = databaseBuilder(
-                    context!!,
-                    VerbDatabase::class.java, "v3-conjugator.db"
-                )
-                    .createFromAsset("databases/v3-conjugator.db")
-                    .fallbackToDestructiveMigration()
-                    .addCallback(initialCallBack)
-                    .allowMainThreadQueries()
-                    .build()
+            if (null == verbDatabaseInstance && context != null) {
+                try {
+                    verbDatabaseInstance = buildDatabase(context)
+                    verbDatabaseInstance?.openHelper?.writableDatabase
+                } catch (e: Exception) {
+                    Log.e("VerbDatabase", "Database corruption in VerbDatabase, resetting", e)
+                    try {
+                        verbDatabaseInstance?.close()
+                    } catch (_: Exception) {}
+                    verbDatabaseInstance = null
+                    context.applicationContext.deleteDatabase("v3-conjugator.db")
+                    try {
+                        verbDatabaseInstance = buildDatabase(context)
+                        verbDatabaseInstance?.openHelper?.writableDatabase
+                    } catch (e2: Exception) {
+                        Log.e("VerbDatabase", "Failed to recreate VerbDatabase", e2)
+                        verbDatabaseInstance = null
+                    }
+                }
             }
             return verbDatabaseInstance
         }

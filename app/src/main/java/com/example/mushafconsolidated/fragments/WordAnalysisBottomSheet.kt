@@ -516,7 +516,7 @@ class WordAnalysisBottomSheet : DialogFragment() {
                 isVerb = true
             }
         }
-        if(vbdetail["thulathi"]==null){
+       else if(vbdetail["thulathi"]==null){
             // Show a Toast message
             Toast.makeText(
                 requireContext(),

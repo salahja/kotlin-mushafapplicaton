@@ -1,6 +1,6 @@
 package com.example.mushafconsolidated.Activity
 
-
+import androidx.lifecycle.lifecycleScope
 import Utility.AudioPlayed
 import Utility.AudioPrefrence
 import android.annotation.SuppressLint
@@ -313,7 +313,8 @@ class WordbywordMushafAct : BaseActivity(), OnItemClickListenerOnLong, View.OnCl
         kana = sharedPreferences.getBoolean("kana", true)
         initSpinner()
         if (!singleline) {
-            loadFullQuran()
+         //   loadFullQuran()
+            loadFull()
             prepares()
             println("check")
         }
@@ -375,6 +376,63 @@ class WordbywordMushafAct : BaseActivity(), OnItemClickListenerOnLong, View.OnCl
         val pagenum = pref.getInt("page", 1)
         surahselected = surah
     }
+    private fun loadFullQurans() {
+        lifecycleScope.launch(Dispatchers.IO) {
+
+            // 1. Await database result asynchronously (no .value, no null checks needed)
+            val quranEntities = mainViewModel.getQuranBySurahDirect(surah)
+
+            if (quranEntities.isEmpty()) return@launch
+
+            val firstpage = quranEntities.first().page
+            val lastpage = quranEntities.last().page
+            val pages: MutableList<Page> = ArrayList()
+
+            // 2. Loop through pages
+            for (i in firstpage..lastpage) {
+                val ayahItems = repository.getAyahsByPageQuran(surah, i)
+
+                if (!ayahItems.isNullOrEmpty()) {
+                    val page = Page().apply {
+                        this.ayahItemsquran = ayahItems
+                        this.pageNum = i
+                        this.juz = ayahItems[0]?.juz ?: 0
+                    }
+                    pages.add(page)
+                }
+            }
+
+            // 3. Update UI variable on Main Thread
+            withContext(Dispatchers.Main) {
+                fullQuranPages = ArrayList(pages)
+                // Notify adapter or update UI here if necessary
+            }
+        }
+    }
+
+
+    private fun loadFull() {
+        val pages: MutableList<Page> = ArrayList()
+        val quranEntities: List<QuranEntity?>? = repository.getQuranbySurah(surah)
+        val firstpage = quranEntities?.get(0)!!.page
+        lateinit var page: Page
+        var ayahItems: List<QuranEntity?>?
+        for (i in firstpage..quranEntities[quranEntities.size - 1]!!.page) {
+            ayahItems = repository.getAyahsByPageQuran(surah, i)
+            if (ayahItems != null) {
+                if (ayahItems.isNotEmpty()) {
+                    page = Page()
+                    page.ayahItemsquran = ayahItems
+                    //    page.se(ayahItems);
+                    page.pageNum = i
+                    page.juz = ayahItems[0]!!.juz
+                    pages.add(page)
+                }
+            }
+        }
+        fullQuranPages = ArrayList(pages)
+    }
+
 
     private fun loadFullQuran() {
         val pages: MutableList<Page> = ArrayList()
