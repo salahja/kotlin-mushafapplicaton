@@ -232,7 +232,7 @@ class RootBreakupAct : BaseActivity(), OnItemClickListener, View.OnClickListener
                     val wordDetails = verbdetails!![position]
                     val datas = HashMap<String, String>()
                     if (v != null) {
-                        if (v.tag == "conjugate") {
+
                             newbundle.putInt(SURAH_ID, wordDetails.surah)
                             newbundle.putInt(AYAH_ID, wordDetails.ayah)
                             newbundle.putString(SURAH_ARABIC_NAME, wordDetails.namearabic)
@@ -259,19 +259,7 @@ class RootBreakupAct : BaseActivity(), OnItemClickListener, View.OnClickListener
                                 Intent(this@RootBreakupAct, ConjugatorTabsActivity::class.java)
                             intent.putExtras(newbundle)
                             startActivity(intent)
-                        } else {
-                            newbundle.putInt(SURAH_ID, wordDetails.surah)
-                            newbundle.putInt(AYAH_ID, wordDetails.ayah)
-                            newbundle.putString(SURAH_ARABIC_NAME, wordDetails.namearabic)
-                            newbundle.putString(ARABICWORD, wordDetails.arabic)
-                            newbundle.putString(WORDMEANING, wordDetails.en)
-                            newbundle.putSerializable("map", datas)
-                            val intents = Intent(this@RootBreakupAct, VerbVerseDetails::class.java)
-                            intents.putExtras(newbundle)
-                            startActivity(intents)
 
-
-                        }
                     }
                 }
 

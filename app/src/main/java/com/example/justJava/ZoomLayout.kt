@@ -93,16 +93,19 @@ class ZoomLayout : FrameLayout, OnScaleGestureListener {
             }
             scaleDetector.onTouchEvent(motionEvent)
             if (mode == Mode.DRAG && scale >= MIN_ZOOM || mode == Mode.ZOOM) {
-                parent.requestDisallowInterceptTouchEvent(true)
-                val maxDx = child().width - child().width / scale / 2 * scale
-                val maxDy = child().height - child().height / scale / 2 * scale
-                dx = min(max(dx, -maxDx), maxDx)
-                dy = min(max(dy, -maxDy), maxDy)
-                Log.i(
-                    TAG, "Width: " + child().width + ", scale " + scale + ", dx " + dx
-                            + ", max " + maxDx
-                )
-                applyScaleAndTranslation()
+                parent?.requestDisallowInterceptTouchEvent(true)
+                val c = child()
+                if (c != null) {
+                    val maxDx = c.width - c.width / scale / 2 * scale
+                    val maxDy = c.height - c.height / scale / 2 * scale
+                    dx = min(max(dx, -maxDx), maxDx)
+                    dy = min(max(dy, -maxDy), maxDy)
+                    Log.i(
+                        TAG, "Width: " + c.width + ", scale " + scale + ", dx " + dx
+                                + ", max " + maxDx
+                    )
+                    applyScaleAndTranslation()
+                }
             }
             true
         }
@@ -135,14 +138,15 @@ class ZoomLayout : FrameLayout, OnScaleGestureListener {
     }
 
     private fun applyScaleAndTranslation() {
-        child().scaleX = scale
-        child().scaleY = scale
-        child().translationX = dx
-        child().translationY = dy
+        val c = child() ?: return
+        c.scaleX = scale
+        c.scaleY = scale
+        c.translationX = dx
+        c.translationY = dy
     }
 
-    private fun child(): View {
-        return getChildAt(0)
+    private fun child(): View? {
+        return if (childCount > 0) getChildAt(0) else null
     }
 
     private enum class Mode {
