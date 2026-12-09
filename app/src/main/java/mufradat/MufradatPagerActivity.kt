@@ -1,6 +1,7 @@
 package mufradat
 
 import android.os.Bundle
+import android.view.ContextThemeWrapper
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -9,6 +10,7 @@ import android.widget.ArrayAdapter
 import android.widget.Spinner
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.MenuItemCompat
+import androidx.preference.PreferenceManager
 import androidx.viewpager2.widget.ViewPager2
 import com.example.Constant.MAKKI_MADANI
 import com.example.Constant.SURAH_ARABIC_NAME
@@ -43,11 +45,88 @@ class MufradatPagerActivity : BaseActivity() {
         return super.onCreateOptionsMenu(menu)
     }
 
-    private fun setuptoolbar() {
-        //  TypedArray imgs = getResources().obtainTypedArray(R.array.quran_imgs);
+
+    private fun setuptoolbarsss() {
         val surahnamelist = resources.getStringArray(R.array.quran_names)
         val imgs = resources.obtainTypedArray(R.array.sura_imgsspinner)
-        val check = 0
+
+        // Get current theme saved by switchTheme()
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val currentTheme = prefs.getString("theme", DARK_THEME)
+
+        // Select the specific Spinner theme style based on the active app theme
+        val spinnerThemeRes = when (currentTheme) {
+            LIGHT_THEME -> R.style.SpinnerTheme_Light
+            BROWN_MODE -> R.style.SpinnerTheme_Brown
+            else -> R.style.SpinnerTheme_Dark
+        }
+
+        // Wrap the activity context with the specific Spinner theme
+        val themedContext = ContextThemeWrapper(this, spinnerThemeRes)
+
+        // Pass themedContext into your custom adapter
+        val customAdapter = MCustomerAdapter(themedContext, surahnamelist, imgs)
+
+        spin!!.adapter = customAdapter
+        spin!!.isSelected = false
+        spin!!.setSelection(surah_id, true)
+
+        spin!!.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(adapterView: AdapterView<*>?, view: View, i: Int, l: Long) {
+                val surahArray = utils!!.getSingleChapter(i) as ArrayList<ChaptersAnaEntity?>?
+                val SELECTEDSURAH = 0
+                val namearabic = surahArray!![SELECTEDSURAH]!!.namearabic
+                val ismakki = surahArray[SELECTEDSURAH]!!.ismakki
+                val chapterid = surahArray[SELECTEDSURAH]!!.chapterid
+
+                MufradatInit(chapterid, namearabic, ismakki)
+            }
+
+            override fun onNothingSelected(adapterView: AdapterView<*>?) {}
+        }
+    }
+    private fun setuptoolbars() {
+        val surahnamelist = resources.getStringArray(R.array.quran_names)
+        val imgs = resources.obtainTypedArray(R.array.sura_imgsspinner)
+
+        // 1. Resolve Spinner Theme ResId based on current theme setting
+        val spinnerThemeRes = when (currenttheme) {
+            BROWN_MODE -> R.style.Theme_Browns
+            DARK_GREEN -> R.style.AppTheme_DarkGreen
+            DARK_BLUE -> R.style.AppTheme_materialdarkblue
+            LIGHT_THEME -> R.style.AppThemeLight
+            else -> R.style.Theme_Browns
+        }
+
+        // 2. Wrap Context with the selected theme
+        val themedContext = ContextThemeWrapper(this, spinnerThemeRes)
+
+        // 3. Pass themedContext to your custom adapter
+      val customAdapter = MCustomerAdapter(themedContext, surahnamelist, imgs)
+
+     spin!!.adapter = customAdapter
+        spin!!.isSelected = false
+        spin!!.setSelection(surah_id, true)
+
+        spin!!.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(adapterView: AdapterView<*>?, view: View, i: Int, l: Long) {
+                val surahArray = utils!!.getSingleChapter(i) as ArrayList<ChaptersAnaEntity?>?
+                val SELECTEDSURAH = 0
+                val namearabic = surahArray!![SELECTEDSURAH]!!.namearabic
+                val ismakki = surahArray[SELECTEDSURAH]!!.ismakki
+                val chapterid = surahArray[SELECTEDSURAH]!!.chapterid
+
+                MufradatInit(chapterid, namearabic, ismakki)
+            }
+
+            override fun onNothingSelected(adapterView: AdapterView<*>?) {}
+        }
+    }
+    private fun setuptoolbar() {
+
+        val surahnamelist = resources.getStringArray(R.array.quran_names)
+        val imgs = resources.obtainTypedArray(R.array.sura_imgsspinner)
+
 
         val adapter
                 : ArrayAdapter<*> = ArrayAdapter<Any?>(

@@ -173,6 +173,7 @@
 
     <color name="bg_brown">#fff8e1</color>
     <color name="bg_dark_blue">#ff16202a</color>
+    <color name="bg_light_blue">#3F51B5</color>
     <color name="bg_green">#ffffff</color>
     <color name="bg_surface_black">#ff1a1a1a</color>
     <color name="bg_surface_brown">#ffeee7d2</color>
@@ -310,7 +311,6 @@
     <color name="switch_thumb_disabled_material_light">#ffbdbdbd</color>
     <color name="switch_thumb_normal_material_dark">#ffbdbdbd</color>
     <color name="switch_thumb_normal_material_light">#fff1f1f1</color>
-
     <color name="tooltip_background_dark">#e6616161</color>
     <color name="tooltip_background_light">#e6ffffff</color>
     <color name="transparent">#00ffffff</color>

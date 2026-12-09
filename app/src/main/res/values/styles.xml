@@ -177,7 +177,22 @@
 
     <color name="md_theme_blue_outline">#E939A8</color>
     <color name="primaryColorBrownDark">#5e342e</color>
+    <!-- Light Spinner Overlay -->
+    <style name="SpinnerTheme_Light" parent="ThemeOverlay.AppCompat.Light">
+        <item name="android:popupBackground">#FFFFFF</item>
+        <item name="android:textColor">#212121</item>
+    </style>
 
+    <!-- Dark / Material Blue / Dark Green / Brown Spinner Overlays -->
+    <style name="SpinnerTheme_Dark" parent="ThemeOverlay.AppCompat.Dark">
+        <item name="android:popupBackground">#1E1E1E</item>
+        <item name="android:textColor">#FFFFFF</item>
+    </style>
+
+    <style name="SpinnerTheme_Brown" parent="ThemeOverlay.AppCompat.Dark">
+        <item name="android:popupBackground">#3E2723</item>
+        <item name="android:textColor">#D7CCC8</item>
+    </style>
 
     <style name="AppTheme.DarkGreen" parent="Theme.Material3.Dark.NoActionBar">
         <item name="cardBackgroundColor">@color/mdgreen_theme_dark_onPrimary</item>
@@ -224,13 +239,11 @@
         <item name="voiceIcon">@drawable/abc_ic_voice_search_api_material</item>
     </style>
 
-
-    <style name="AppTheme.materialdarkblue" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="AppTheme.materialdarkblueo" parent="Theme.Material3.Dark.NoActionBar">
         <item name="cardBackgroundColor">@color/colorPrimaryDarkBlueLight</item>
         <item name="android:windowDisablePreview">true</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
-<!--        <item name="tabStyle">@style/RoundedTabLayoutStyleDark</item>-->
         <item name="colorPrimary">@color/md_db__theme_dark_primary</item>
         <item name="colorOnPrimary">@color/md_db__theme_dark_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_db__theme_dark_primaryContainer</item>
@@ -248,6 +261,44 @@
         <item name="colorOnError">@color/md_db__theme_dark_onError</item>
         <item name="colorOnErrorContainer">@color/md_db__theme_dark_onErrorContainer</item>
         <item name="android:colorBackground">@color/bg_dark_blue</item>
+        <item name="colorOnBackground">@color/md_db__theme_dark_onBackground</item>
+        <item name="colorSurface">@color/md_db__theme_dark_surface</item>
+        <item name="colorOnSurface">@color/md_db__theme_dark_onSurface</item>
+        <item name="colorSurfaceVariant">@color/md_db__theme_dark_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/md_db__theme_dark_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_db__theme_dark_outline</item>
+        <item name="colorOnSurfaceInverse">@color/md_db__theme_dark_inverseOnSurface</item>
+        <item name="colorSurfaceInverse">@color/md_db__theme_dark_inverseSurface</item>
+        <item name="colorCustomColor1">#8aceff</item>
+        <item name="colorOnCustomColor1">#00344e</item>
+        <item name="colorCustomColor1Container">#004b6f</item>
+        <item name="colorOnCustomColor1Container">#c9e6ff</item>
+        <item name="harmonizeCustomColor1">true</item>
+        <item name="colorPrimaryInverse">@color/md_db__theme_dark_inversePrimary</item>
+    </style>
+    <style name="AppTheme.materialdarkblue" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="cardBackgroundColor">@color/colorPrimaryDarkBlueLight</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+         <item name="colorPrimary">@color/md_db__theme_dark_primary</item>
+        <item name="colorOnPrimary">@color/md_db__theme_dark_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/md_db__theme_dark_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/md_db__theme_dark_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/md_db__theme_dark_secondary</item>
+        <item name="colorOnSecondary">@color/md_db__theme_dark_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/md_db__theme_dark_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/md_db__theme_dark_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/md_db__theme_dark_tertiary</item>
+        <item name="colorOnTertiary">@color/md_db__theme_dark_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/md_db__theme_dark_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/md_db__theme_dark_onTertiaryContainer</item>
+        <item name="colorError">@color/md_db__theme_dark_error</item>
+        <item name="colorErrorContainer">@color/md_db__theme_dark_errorContainer</item>
+        <item name="colorOnError">@color/md_db__theme_dark_onError</item>
+        <item name="colorOnErrorContainer">@color/md_db__theme_dark_onErrorContainer</item>
+      <!--<item name="android:colorBackground">@color/DarkGoldenrod</item>-->
+     <item name="android:colorBackground">@color/accent_material_light</item>
         <item name="colorOnBackground">@color/md_db__theme_dark_onBackground</item>
         <item name="colorSurface">@color/md_db__theme_dark_surface</item>
         <item name="colorOnSurface">@color/md_db__theme_dark_onSurface</item>
@@ -416,4 +467,18 @@
 
         <item name="cardUseCompatPadding">true</item>
     </style>
+
+    <!-- Custom Theme for the Spinner -->
+    <style name="SpinnerThemeOverlay" parent="ThemeOverlay.MaterialComponents.Dark">
+        <!-- Dropdown menu popup background color -->
+        <item name="android:colorBackground">#2B2B2B</item>
+        <!-- Spinner text color -->
+        <item name="android:textColor">#FFFFFF</item>
+        <!-- Highlight color on selection -->
+        <item name="colorControlHighlight">#4A3B32</item>
+    </style>
+
+
+
+
 </resources>

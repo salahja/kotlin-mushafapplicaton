@@ -105,12 +105,7 @@ class ScrollingFragment : Fragment() {
         val tintColor = if (isdark == "dark") Color.GREEN else Color.BLACK
         binding.rukuInfoText.setCompoundDrawableTintList(ColorStateList.valueOf(tintColor))
         binding.rukuInfoText.text = surahInfo.toString()
- /*       val py = Python.getInstance()
-        val module = py.getModule("python/langdetect_script.py") // Use your Python file name
-        val result = module.callAttr("detect_languages", yourCombinedText)
 
-        val arabicText = result.asList().get(0).toString()
-        val urduText = result.asList().get(1).toString()*/
         binding.ayahText.text = tafseer?.get(0)!!.ayahTextQalam
         binding.ayahTranslation.text = tafseer?.get(0)!!.translation
         binding.ayahTafseer.text = tafseer?.get(0)!!.tafseer

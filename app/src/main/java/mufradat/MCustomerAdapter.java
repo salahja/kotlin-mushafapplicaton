@@ -11,6 +11,10 @@ import android.widget.TextView;
 
 import com.example.mushafconsolidated.R;
 
+
+
+
+
 public class MCustomerAdapter extends BaseAdapter {
 
     private Context context;
