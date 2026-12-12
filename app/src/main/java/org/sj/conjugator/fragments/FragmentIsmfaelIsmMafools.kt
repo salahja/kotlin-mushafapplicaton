@@ -20,9 +20,13 @@ import com.example.Constant.VERBTYPE
 import com.example.mushafconsolidated.R
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import database.VerbDatabaseUtils
+import org.sj.MazeedFormMapper
 import org.sj.conjugator.adapter.IsmFaelIsmMafoolSarfKabeerAdapter
 import org.sj.conjugator.utilities.GatherAll
+import org.sj.data.EnglishVerbConjugator
 import org.sj.data.IsmFaelMafoolResult
+import org.sj.data.QuranVerbPatternMapper
 import java.util.Locale
 
 
@@ -192,30 +196,7 @@ class FragmentIsmfaelIsmMafools : Fragment() {
         }
 
 
-/*
-        if (dataBundle != null) {
-            val callingfragment = dataBundle.getString(MUJARRADVERBTAG)
-            if (callingfragment != null) {
-                if (callingfragment == "tverblist") {
-                    callButton.visibility = View.VISIBLE
-                } else {
-                    callButton.visibility = View.GONE
-                }
-            } else {
-                callButton.visibility = View.GONE
-            }
-        }
-*/
 
-     /*   callButton.setOnClickListener {
-            activity?.supportFragmentManager?.popBackStack()
-        }*/
-     /*   callButton.setOnClickListener {
-            val fm = activity
-                ?.supportFragmentManager
-            activity
-                ?.supportFragmentManager?.popBackStack()
-        }*/
         assert(dataBundle != null)
         if (dataBundle!!.getString(VERBTYPE) == "mujarrad") {
             isUnAugmented = true
@@ -404,7 +385,28 @@ class FragmentIsmfaelIsmMafools : Fragment() {
         mazeedlist =
             GatherAll.instance.buildMazeedParticiples(verbroot!!, augmentedFormula!!)
 
-            val ska = IsmFaelIsmMafoolSarfKabeerAdapter(mazeedlist, requireContext(), false)
+        val cleanRoot = (verbroot ?: "")
+            .replace("\\s+".toRegex(), "")
+            .replace('أ', 'ء')
+            .replace('إ', 'ء')
+            .replace('آ', 'ء')
+
+        val formIndex = MazeedFormMapper.toVerbsQuranForm(augmentedFormula)
+        val utils = VerbDatabaseUtils(requireContext())
+        val verbRow = utils.getRootMeaningParticples(
+            root = cleanRoot,
+            form = formIndex,
+            thulathibab = ""
+        ).firstOrNull()
+
+
+        val englishListing = verbRow?.let { EnglishVerbConjugator(it).buildAll() }
+            val ska = IsmFaelIsmMafoolSarfKabeerAdapter(
+                mazeedlist,
+                englishListing,
+                requireContext(),
+                false
+            )
             recyclerView!!.adapter = ska
             recyclerView!!.setHasFixedSize(true)
             recyclerView!!.layoutManager = LinearLayoutManager(context)
@@ -413,9 +415,31 @@ class FragmentIsmfaelIsmMafools : Fragment() {
 
     private fun ninitThulathiAdapter() {
         mujarradListing =             GatherAll.instance.getMujarradParticiple(verbroot, unaugmentedFormula)
-
+        val cleanRoot = (verbroot ?: "")
+            .replace("\\s+".toRegex(), "")
+            .replace('أ', 'ء')
+            .replace('إ', 'ء')
+            .replace('آ', 'ء')
             val newsarf = true
-            val ska = IsmFaelIsmMafoolSarfKabeerAdapter(mujarradListing, requireContext(), newsarf)
+
+
+        val babCode = QuranVerbPatternMapper.toThulathiBab(unaugmentedFormula)
+        val utils = VerbDatabaseUtils(requireContext())
+        val verbRow = utils.getRootMeaningParticples(
+            root = cleanRoot,
+            form = 0,
+            thulathibab = babCode
+        ).firstOrNull()
+
+        val englishListing = verbRow?.let { EnglishVerbConjugator(it).buildAll() }
+
+
+
+
+
+
+
+            val ska = IsmFaelIsmMafoolSarfKabeerAdapter(mujarradListing, englishListing,requireContext(), newsarf)
             recyclerView!!.adapter = ska
             recyclerView!!.setHasFixedSize(true)
             recyclerView!!.layoutManager = LinearLayoutManager(context)

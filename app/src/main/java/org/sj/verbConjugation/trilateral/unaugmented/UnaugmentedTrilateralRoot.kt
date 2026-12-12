@@ -25,7 +25,11 @@ class UnaugmentedTrilateralRoot : TrilateralRoot {
     private var c1 = 0.toChar()
     private var c2 = 0.toChar()
     private var c3 = 0.toChar()
-    var conjugation: String? = null
+    var conjugation: String? = "1"
+        get() {
+            val value = field
+            return if (value.isNullOrEmpty()) "1" else value
+        }
     var conjugationname: String? = null
     var rulename: String? = null
     var verbtype: String? = null

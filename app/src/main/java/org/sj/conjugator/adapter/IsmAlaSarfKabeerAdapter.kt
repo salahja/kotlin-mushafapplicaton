@@ -13,6 +13,7 @@ import com.example.mushafconsolidated.R
 import com.example.utility.QuranGrammarApplication
 import org.sj.conjugator.interfaces.OnItemClickListener
 import org.sj.conjugator.utilities.SharedPref
+import org.sj.data.EnglishConjugationResult
 import org.sj.data.IsmAlaResult
 import org.sj.verbConjugation.IsmAlaMifaalun
 import org.sj.verbConjugation.IsmAlaMifalatun
@@ -21,7 +22,9 @@ import org.sj.verbConjugation.IsmAlaMifalun
 @Suppress("SameParameterValue", "SameParameterValue", "SameParameterValue", "SameParameterValue",
     "SameParameterValue", "SameParameterValue"
          )
-class IsmAlaSarfKabeerAdapter(lists: IsmAlaResult?, private val context: Context) :
+
+
+class IsmAlaSarfKabeerAdapter(lists: IsmAlaResult?,    englishListing: EnglishConjugationResult?, private val context: Context) :
     RecyclerView.Adapter<IsmAlaSarfKabeerAdapter.ViewHolder>() {
     private var sharedPreferences: SharedPreferences? = null
     var bookmarkpostion = 0
@@ -30,10 +33,15 @@ class IsmAlaSarfKabeerAdapter(lists: IsmAlaResult?, private val context: Context
     private var sarfSagheer = lists
     private var isTraditional = false
     private var defaultfont = false
+val engIsmAla =  (englishListing as EnglishConjugationResult).ismAla
+
+
+
 
     init {
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
     }
+
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
@@ -52,21 +60,18 @@ class IsmAlaSarfKabeerAdapter(lists: IsmAlaResult?, private val context: Context
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
 
-        //   if (ismalas == 9) {
-        //   IsmAlamifalmifalatunNaqis(holder, 1);
-        // } else {
-        //     IsmAlamifalmifalatun(holder, 0);
-        //  }
-        /*
-            ismAlaMifal = listOf(mifalResult) ,
-            ismALAMifalatun =listOf(mifalatunResult),
-            ismAlaMifaalun = listOf(mifaalResult)
-         */
+
         val mifalun =sarfSagheer?.ismAlaMifal
         val mifalatun =sarfSagheer?.ismALAMifalatun
         val mifaalun = sarfSagheer?.ismAlaMifaalun
 
-        IsmAlamifalmifal(mifalun  ,holder, 0)
+
+
+
+
+
+
+        IsmAlamifalmifal(mifalun  ,holder, engIsmAla,0)
         IsmAlaMifalatun(mifalatun ,holder, 1)
         IsmAlaMifaal(mifaalun      ,holder, 2)
         gcase(holder)
@@ -153,31 +158,65 @@ class IsmAlaSarfKabeerAdapter(lists: IsmAlaResult?, private val context: Context
         holder.mifaalnine.text = mifaalnine
     }
 
-    private fun IsmAlamifalmifal(mifal: List<IsmAlaMifalun>?, holder: ViewHolder, position: Int) {
-        val mifalone =mifal?.get(0)?.nomsinMifalun
-        val mifaltwo = mifal?.get(0)?.nomdualMifalun //String smifaltwo);
-        val mifalthree = "-" //String smifalthree);
-        val mifalfour =mifal?.get(0)?.accsinMifalun
-        val mifalfive = mifal?.get(0)?.accdualMifalun
+    private fun IsmAlamifalmifal(
+        mifal: List<IsmAlaMifalun>?,
+        holder: ViewHolder,
+        engIsmAla1: String?,
+        position: Int
+    ) {
+        val item = mifal?.firstOrNull()
+        val mifalone = item?.nomsinMifalun.orEmpty()
+        val mifaltwo = item?.nomdualMifalun.orEmpty()
+        val mifalthree = "-"
+        val mifalfour = item?.accsinMifalun.orEmpty()
+        val mifalfive = item?.accdualMifalun.orEmpty()
         val mifalsix = "-"
-        val mifalseven = mifal?.get(0)?.gensinMifalun
-        val mifaleight = mifal?.get(0)?.gendualMifalun//String smifaleight);
-        val mifalnine = "-" //mifalnine);
-        //    FontSIzeSelection(holder);
+        val mifalseven = item?.gensinMifalun.orEmpty()
+        val mifaleight = item?.gendualMifalun.orEmpty()
+        val mifalnine = "-"
+
         SetTypeface(holder)
-        //       FontSIzeSelection(holder);
-        SetTypeface(holder)
-        holder.mifalone.text = mifalone
-        holder.mifaltwo.text = mifaltwo
+
+        val engDual = engIsmAla1?.replaceFirst("Means/tool", "Two means/tools")
+
+
+
         holder.mifalthree.text = mifalthree
+
+        // Row 2: Accusative (Nasb)
         holder.mifalfour.text = mifalfour
         holder.mifalfive.text = mifalfive
         holder.mifalsix.text = mifalsix
+
+        // Row 3: Genitive (Jarr)
         holder.mifalseven.text = mifalseven
         holder.mifaleight.text = mifaleight
         holder.mifalnine.text = mifalnine
+        holder.meaning?.text =engIsmAla1
     }
-
+    private fun setBilingualText(textView: TextView, arabicText: String, englishText: String?) {
+        textView.typeface = arabicTypeface
+        if (englishText.isNullOrBlank()) {
+            textView.text = arabicText
+            return
+        }
+        val combined = "$arabicText\n$englishText"
+        val spannable = android.text.SpannableString(combined).apply {
+            setSpan(
+                android.text.style.RelativeSizeSpan(0.62f),
+                arabicText.length + 1,
+                combined.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            setSpan(
+                android.text.style.ForegroundColorSpan(android.graphics.Color.parseColor("#8A8A8A")),
+                arabicText.length + 1,
+                combined.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        textView.text = spannable
+    }
     private fun IsmAlaMifalatun(mifalatun: List<IsmAlaMifalatun>?, holder: ViewHolder, position: Int) {
         val mifalatunone = mifalatun?.get(0)?.nomsinMifalatun
         val mifalatuntwo = mifalatun?.get(0)?.nomdualMifalatun
@@ -341,45 +380,7 @@ class IsmAlaSarfKabeerAdapter(lists: IsmAlaResult?, private val context: Context
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view),
         View.OnClickListener // current clickListerner
     {
-        //  public final TextView ayah_number;
 
-        // imafmnine
-      /*  val isone: TextView
-        val istwo: TextView
-        val isthree: TextView
-        val isfour: TextView
-        val isfive: TextView
-        val issix: TextView
-        val isseven: TextView
-        val iseight: TextView
-        val isnine: TextView
-        val ismfemone: TextView
-        val ismfemtwo: TextView
-        val ismfemthree: TextView
-        val ismfemfour: TextView
-        val ismfemfive: TextView
-        val ismfemsix: TextView
-        val ismfemseven: TextView
-        val ismfemeight: TextView
-        val ismfemnine: TextView
-        val imafone: TextView
-        val imaftwo: TextView
-        val imafthree: TextView
-        val imaffour: TextView
-        val imaffive: TextView
-        val imafsix: TextView
-        val imafseven: TextView
-        val imafeight: TextView
-        val imafnine: TextView
-        val imafoolfemone: TextView
-        val imafoolfemtwo: TextView
-        val imafoolfemthree: TextView
-        val imafoolfemfour: TextView
-        val imafoolfemfive: TextView
-        val imafoolfemsix: TextView
-        val imafoolfemseven: TextView
-        val imafoolfemeight: TextView
-        val imafoolfemnine: TextView*/
         val mifalone: TextView
         val mifaltwo: TextView
         val mifalthree: TextView
@@ -427,6 +428,7 @@ class IsmAlaSarfKabeerAdapter(lists: IsmAlaResult?, private val context: Context
         val nom2: TextView?
         val acc2: TextView?
         val gen2: TextView?
+        val meaning:TextView?
 
         init {
             nom = view.findViewById(R.id.nominative)
@@ -447,117 +449,8 @@ class IsmAlaSarfKabeerAdapter(lists: IsmAlaResult?, private val context: Context
             sin3 = view.findViewById(R.id.singular3)
             dual3 = view.findViewById(R.id.dual3)
             plu3 = view.findViewById(R.id.plural3)
-         /*   madhihua = view.findViewById(R.id.madhihua)
-            madhihuma = view.findViewById(R.id.madhihuma)
-            madhihum = view.findViewById(R.id.madihum)
-            madhihia = view.findViewById(R.id.madhihia)
-            madhihumaf = view.findViewById(R.id.madhihumaf)
-            madhihunna = view.findViewById(R.id.madihunna)
-            madhianta = view.findViewById(R.id.madhianta)
-            madhiantuma = view.findViewById(R.id.madhiantuma)
-            madhiantum = view.findViewById(R.id.madhiantum)
-            madhianti = view.findViewById(R.id.madhianti)
-            madhiantunna = view.findViewById(R.id.madhiantumaf)
-            madhiantumaf = view.findViewById(R.id.madhiantunna)
-            madhiana = view.findViewById(R.id.madhiana)
-            madhinahnu = view.findViewById(R.id.madhinahnu)
-            muzhua = view.findViewById(R.id.muzhua)
-            muzhuma = view.findViewById(R.id.muzhuma)
-            muzhum = view.findViewById(R.id.muzhum)
-            muzhia = view.findViewById(R.id.muzhia)
-            muzhumaf = view.findViewById(R.id.muzhumaf)
-            muzhunna = view.findViewById(R.id.muzhunna)
-            muzanta = view.findViewById(R.id.muzanta)
-            muzantuma = view.findViewById(R.id.muzantuma)
-            muzantum = view.findViewById(R.id.muzantum)
-            muzanti = view.findViewById(R.id.muzanti)
-            muzantumaf = view.findViewById(R.id.muzantumaf)
-            muzantunna = view.findViewById(R.id.muzantunna)
-            muzana = view.findViewById(R.id.muzana)
-            muznahnu = view.findViewById(R.id.muznahnu)
-            //
-            madimajhua = view.findViewById(R.id.madimajhua)
-            madimajhuma = view.findViewById(R.id.madimajhuma)
-            madimajhum = view.findViewById(R.id.madimajhum)
-            madimajhia = view.findViewById(R.id.madimajhia)
-            madimajhumaf = view.findViewById(R.id.madimajhumaf)
-            madimajhunna = view.findViewById(R.id.madimajhunna)
-            madimajanta = view.findViewById(R.id.madimajanta)
-            madimajantuma = view.findViewById(R.id.madimajantuma)
-            madimajantum = view.findViewById(R.id.madimajantum)
-            madimajanti = view.findViewById(R.id.madimajanti)
-            madimajantumaf = view.findViewById(R.id.madimajantumaf)
-            madimajantunna = view.findViewById(R.id.madimajantunna)
-            madimajana = view.findViewById(R.id.madimajana)
-            madimajnahnu = view.findViewById(R.id.madimajnahnu)
-            ///muzmajhool
-            muzmajhua = view.findViewById(R.id.muzmajhua)
-            muzmajhuma = view.findViewById(R.id.muzmajhuma)
-            muzmajhum = view.findViewById(R.id.muzmajhum)
-            muzmajhia = view.findViewById(R.id.muzmajhia)
-            muzmajhumaf = view.findViewById(R.id.muzmajhumaf)
-            muzmajhunna = view.findViewById(R.id.muzmajhunna)
-            muzmajanta = view.findViewById(R.id.muzmajanta)
-            muzmajantuma = view.findViewById(R.id.muzmajantuma)
-            muzmajantum = view.findViewById(R.id.muzmajantum)
-            muzmajanti = view.findViewById(R.id.muzmajanti)
-            muzmajantumaf = view.findViewById(R.id.muzmajantumaf)
-            muzmajantunna = view.findViewById(R.id.muzmajantunna)
-            muzmajana = view.findViewById(R.id.muzmajana)
-            muzmajnahnu = view.findViewById(R.id.muzmajnahnu)
-            //
-            amranta = view.findViewById(R.id.amranta)
-            amrantuma = view.findViewById(R.id.amrantuma)
-            amrantum = view.findViewById(R.id.amrantum)
-            amranti = view.findViewById(R.id.amranti)
-            amrantumaf = view.findViewById(R.id.amrantumaf)
-            amrantunna = view.findViewById(R.id.amrantunna)
-            nahiamranta = view.findViewById(R.id.nahiamranta)
-            nahiamrantuma = view.findViewById(R.id.nahiamrantuma)
-            nahiamrantum = view.findViewById(R.id.nahiamrantum)
-            nahiamranti = view.findViewById(R.id.nahiamranti)
-            nahiamrantumaf = view.findViewById(R.id.nahiamrantumaf)
-            nahiamrantunna = view.findViewById(R.id.nahiamrantunna)
-            //ismfael masculine
-            ismfemone = view.findViewById(R.id.ismfemone)
-            ismfemtwo = view.findViewById(R.id.ismfemtwo)
-            ismfemthree = view.findViewById(R.id.ismfemthree)
-            ismfemfour = view.findViewById(R.id.ismfemfour)
-            ismfemfive = view.findViewById(R.id.ismfemfive)
-            ismfemsix = view.findViewById(R.id.ismfemsix)
-            ismfemseven = view.findViewById(R.id.ismfemseven)
-            ismfemeight = view.findViewById(R.id.ismfemeight)
-            ismfemnine = view.findViewById(R.id.ismfemnine)
-            //
-            isone = view.findViewById(R.id.isone)
-            istwo = view.findViewById(R.id.istwo)
-            isthree = view.findViewById(R.id.isthree)
-            isfour = view.findViewById(R.id.isfour)
-            isfive = view.findViewById(R.id.isfive)
-            issix = view.findViewById(R.id.issix)
-            isseven = view.findViewById(R.id.isseven)
-            iseight = view.findViewById(R.id.iseight)
-            isnine = view.findViewById(R.id.isnine)
-            //ismmafoolmasculine
-            imafone = view.findViewById(R.id.imafone)
-            imaftwo = view.findViewById(R.id.imaftwo)
-            imafthree = view.findViewById(R.id.imafthree)
-            imaffour = view.findViewById(R.id.imaffour)
-            imaffive = view.findViewById(R.id.imaffive)
-            imafsix = view.findViewById(R.id.imafsix)
-            imafseven = view.findViewById(R.id.imafseven)
-            imafeight = view.findViewById(R.id.imafeight)
-            imafnine = view.findViewById(R.id.imafnine)
-            //ismmafoolfeb
-            imafoolfemone = view.findViewById(R.id.imafoolfemone)
-            imafoolfemtwo = view.findViewById(R.id.imafoolfemtwo)
-            imafoolfemthree = view.findViewById(R.id.imafoolfemthree)
-            imafoolfemfour = view.findViewById(R.id.imafoolfemfour)
-            imafoolfemfive = view.findViewById(R.id.imafoolfemfive)
-            imafoolfemsix = view.findViewById(R.id.imafoolfemsix)
-            imafoolfemseven = view.findViewById(R.id.imafoolfemseven)
-            imafoolfemeight = view.findViewById(R.id.imafoolfemeight)
-            imafoolfemnine = view.findViewById(R.id.imafoolfemnine)*/
+            meaning=view.findViewById(R.id.meaning)
+
             mifalone = view.findViewById(R.id.mifalone)
             mifaltwo = view.findViewById(R.id.mifaltwo)
             mifalthree = view.findViewById(R.id.mifalthree)

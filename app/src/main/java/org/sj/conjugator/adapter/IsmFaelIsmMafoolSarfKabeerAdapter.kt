@@ -13,14 +13,16 @@ import com.example.mushafconsolidated.R
 import com.example.utility.QuranGrammarApplication
 import org.sj.conjugator.interfaces.OnItemClickListener
 import org.sj.conjugator.utilities.SharedPref
+import org.sj.data.EnglishConjugationResult
 import org.sj.data.IsmFaelMafoolResult
 import org.sj.verbConjugation.FaelMafool
 
 class IsmFaelIsmMafoolSarfKabeerAdapter(
     lists: IsmFaelMafoolResult?,
+    englishListing: EnglishConjugationResult?,
     private val context: Context,
     private var newsarf: Boolean
-                                       ) :
+) :
     RecyclerView.Adapter<IsmFaelIsmMafoolSarfKabeerAdapter.ViewHolder>() {
     private var sharedPreferences: SharedPreferences? = null
     var bookmarkpostion = 0
@@ -28,6 +30,9 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
     private var sarfSagheer = lists
     private var arabicTypeface: Typeface? = null
     private var isTraditional = false
+    val engFael = englishListing?.ismFaelMafoolList?.getOrNull(0)
+    val engMafool = englishListing?.ismFaelMafoolList?.getOrNull(1)
+
 
     init {
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
@@ -59,14 +64,14 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
 
         val ismfael = sarfSagheer?.ismFaelMafoolList
         val ismmafool = sarfSagheer?.ismFaelMafoolList
-       // val ismfael=faelmafoolMas
-      //  val ismmafool=faelmafoolFem
+        // val ismfael=faelmafoolMas
+        //  val ismmafool=faelmafoolFem
         if (newsarf) {
             SetTypeFace(holder)
-            IsmFael(ismfael!![0]  ,holder, 0)
-            IsmFaelFem(ismfael!![0]  ,holder, 0)
-            IsmMafool(ismmafool!![1]  , holder, 1)
-            IsmMafoolFem(ismmafool!![1]   , holder, 1)
+            IsmFael(ismfael!![0], engFael,holder, 0)
+            IsmFaelFem(ismfael!![0],engFael, holder, 0)
+            IsmMafool(ismmafool!![1],engMafool, holder, 1)
+            IsmMafoolFem(ismmafool!![1], engMafool,holder, 1)
         }/* else {
             SetTypeFace(holder)
             IsmFael(ismfael, holder, 6)
@@ -98,8 +103,8 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
         val language = sharedPreferences!!.getString("lan", "en")
         val array: Array<String> =
             if (language == "en") context.resources.getStringArray(R.array.encase) else {
-            context.resources.getStringArray(R.array.arcase)
-        }
+                context.resources.getStringArray(R.array.arcase)
+            }
         if (isTraditional) {
             holder.nom.text = array[0]
             holder.acc.text = array[1]
@@ -125,8 +130,8 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
         val language = sharedPreferences!!.getString("lan", "en")
         val array: Array<String> =
             if (language == "en") context.resources.getStringArray(R.array.ennumbers) else {
-            context.resources.getStringArray(R.array.arnumbers)
-        }
+                context.resources.getStringArray(R.array.arnumbers)
+            }
         if (isTraditional) {
             holder.sin1.text = array[0]
             holder.dual1.text = array[1]
@@ -153,21 +158,51 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
         }
     }
 
-    private fun IsmFael(ismfael: FaelMafool, holder: ViewHolder, position: Int) {
+    private fun setBilingualText(textView: TextView, arabicText: String, englishText: String?) {
+        textView.typeface = arabicTypeface
+        if (englishText.isNullOrBlank()) {
+            textView.text = arabicText
+            return
+        }
+        val combined = "$arabicText\n$englishText"
+        val spannable = android.text.SpannableString(combined).apply {
+            setSpan(
+                android.text.style.RelativeSizeSpan(0.62f),
+                arabicText.length + 1,
+                combined.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            setSpan(
+                android.text.style.ForegroundColorSpan(android.graphics.Color.parseColor("#8A8A8A")),
+                arabicText.length + 1,
+                combined.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        textView.text = spannable
+    }
 
-        val iisone =  ismfael.nomsinM!!.replace("[", "").replace("]", "");//[0].toString() //isone);
+
+    private fun IsmFael(
+        ismfael: FaelMafool,
+        engFael1: FaelMafool?,
+        holder: ViewHolder,
+        position: Int
+    ) {
+
+        val iisone = ismfael.nomsinM!!.replace("[", "").replace("]", "");//[0].toString() //isone);
         iisone.replace("[\"\\[ \\]]", "")
-        val iistwo =  ismfael.nomdualM//[2].toString() //istwo);
-        val iisthree =  ismfael.nomplurarM//[4].toString() //isthree);
-        val iisfour =  ismfael.accsinM//[6].toString() //isfour);
-        val iisfive =  ismfael.accdualM//[8].toString() //isfive);
-        val iissix =  ismfael.accplurarlM//[10].toString() //issix);
-        val iisseven =  ismfael.gensinM//[12].toString() //isseven);
-        val iiseight =  ismfael.gendualM//[14].toString() //iseight);
-        val iisnine =  ismfael.genplurarM//[16].toString() //isnine);
+        val iistwo = ismfael.nomdualM//[2].toString() //istwo);
+        val iisthree = ismfael.nomplurarM//[4].toString() //isthree);
+        val iisfour = ismfael.accsinM//[6].toString() //isfour);
+        val iisfive = ismfael.accdualM//[8].toString() //isfive);
+        val iissix = ismfael.accplurarlM//[10].toString() //issix);
+        val iisseven = ismfael.gensinM//[12].toString() //isseven);
+        val iiseight = ismfael.gendualM//[14].toString() //iseight);
+        val iisnine = ismfael.genplurarM//[16].toString() //isnine);
         //    FontSIzeSelection(holder);
         SetTypeFace(holder)
-        holder.isone.text = iisone
+    /*    holder.isone.text = iisone
         holder.istwo.text = iistwo
         holder.isthree.text = iisthree
         holder.isfour.text = iisfour
@@ -175,20 +210,39 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
         holder.issix.text = iissix
         holder.isseven.text = iisseven
         holder.iseight.text = iiseight
-        holder.isnine.text = iisnine
+        holder.isnine.text = iisnine*/
+
+        setBilingualText(holder.isone, ismfael.nomsinM.toString(), engFael?.nomsinM)
+        setBilingualText(holder.istwo, ismfael.accsinM.toString(), engFael?.accsinM)
+        setBilingualText(holder.isthree, ismfael.gensinM.toString(), engFael?.gensinM)
+        setBilingualText(holder.isfour, ismfael.nomdualM.toString(), engFael?.nomdualM)
+        setBilingualText(holder.isfive, ismfael.accdualM.toString(), engFael?.accdualM)
+        setBilingualText(holder.issix, ismfael.gendualM.toString(), engFael?.gendualM)
+        setBilingualText(holder.isseven, ismfael.nomplurarM.toString(), engFael?.nomplurarM)
+        setBilingualText(holder.iseight, ismfael.accplurarlM.toString(), engFael?.accplurarlM)
+        setBilingualText(holder.isnine, ismfael.genplurarM.toString(), engFael?.genplurarM)
+
+
+        
     }
 
-    private fun IsmFaelFem(ismfael : FaelMafool, holder: ViewHolder, position: Int) {
+    private fun IsmFaelFem(
+        ismfael: FaelMafool,
+        engFaelFF: FaelMafool?,
+        holder: ViewHolder,
+        position: Int
+    ) {
 
-        val iisone =  ismfael.nomsinF//[0].toString() //isone);
-        val iistwo =  ismfael.nomdualF//[2].toString() //istwo);
-        val iisthree =  ismfael.nomplurarF//[4].toString() //isthree);
-        val iisfour =  ismfael.accsinF//[6].toString() //isfour);
-        val iisfive =  ismfael.accdualF//[8].toString() //isfive);
-        val iissix =  ismfael.accplurarlF//[10].toString() //issix);
-        val iisseven =  ismfael.gensinF//[12].toString() //isseven);
-        val iiseight =  ismfael.gendualF//[14].toString() //iseight);
-        val iisnine =  ismfael.genplurarF!!.replace("[", "").replace("]", "")//[16].toString() //isnine);
+        val iisone = ismfael.nomsinF//[0].toString() //isone);
+        val iistwo = ismfael.nomdualF//[2].toString() //istwo);
+        val iisthree = ismfael.nomplurarF//[4].toString() //isthree);
+        val iisfour = ismfael.accsinF//[6].toString() //isfour);
+        val iisfive = ismfael.accdualF//[8].toString() //isfive);
+        val iissix = ismfael.accplurarlF//[10].toString() //issix);
+        val iisseven = ismfael.gensinF//[12].toString() //isseven);
+        val iiseight = ismfael.gendualF//[14].toString() //iseight);
+        val iisnine =
+            ismfael.genplurarF!!.replace("[", "").replace("]", "")//[16].toString() //isnine);
 
 
         //     FontSIzeSelection(holder);
@@ -202,23 +256,45 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
         holder.ismfemseven.text = iisseven
         holder.ismfemeight.text = iiseight
         holder.ismfemnine.text = iisnine
+
+        setBilingualText(holder.ismfemone, ismfael.nomsinM.toString(), engFaelFF?.nomsinF)
+        setBilingualText(holder.ismfemtwo, ismfael.accsinM.toString(), engFaelFF?.accsinF)
+        setBilingualText(holder.ismfemthree, ismfael.gensinM.toString(), engFaelFF?.gensinF)
+        setBilingualText(holder.ismfemfour, ismfael.nomdualM.toString(), engFaelFF?.nomdualF)
+        setBilingualText(holder.ismfemfive, ismfael.accdualM.toString(), engFaelFF?.accdualF)
+        setBilingualText(holder.ismfemsix, ismfael.gendualM.toString(), engFaelFF?.gendualF)
+        setBilingualText(holder.ismfemseven, ismfael.nomplurarM.toString(), engFaelFF?.nomplurarF)
+        setBilingualText(holder.ismfemeight, ismfael.accplurarlM.toString(), engFaelFF?.accplurarlF)
+        setBilingualText(holder.ismfemnine, ismfael.genplurarM.toString(), engFaelFF?.genplurarF)
+
+
+
+
+
+
     }
 
-    private fun IsmMafoolFem(ismmafoolFem: FaelMafool, holder: ViewHolder, position: Int) {
+    private fun IsmMafoolFem(
+        ismmafoolFem: FaelMafool,
+        engMafool1: FaelMafool?,
+        holder: ViewHolder,
+        position: Int
+    ) {
 
-        val smafone =  ismmafoolFem.nomsinF//[2].toString() //istwo);
-        val smaftwo=ismmafoolFem.nomdualF
-        val smafthree =  ismmafoolFem.nomplurarF//[4].toString() //isthree);
-        val smaffour =  ismmafoolFem.accsinF//[6].toString() //isfour);
-        val smaffive =  ismmafoolFem.accdualF//[8].toString() //isfive);
-        val smafsix =  ismmafoolFem.accplurarlF//[10].toString() //issix);
-        val smafseven =  ismmafoolFem.gensinF//[12].toString() //isseven);
-        val smafeight =  ismmafoolFem.gendualF//[14].toString() //iseight);
-        val smafnine =  ismmafoolFem.genplurarF!!.replace("[", "").replace("]", "")//[16].toString() //isnine);
+        val smafone = ismmafoolFem.nomsinF//[2].toString() //istwo);
+        val smaftwo = ismmafoolFem.nomdualF
+        val smafthree = ismmafoolFem.nomplurarF//[4].toString() //isthree);
+        val smaffour = ismmafoolFem.accsinF//[6].toString() //isfour);
+        val smaffive = ismmafoolFem.accdualF//[8].toString() //isfive);
+        val smafsix = ismmafoolFem.accplurarlF//[10].toString() //issix);
+        val smafseven = ismmafoolFem.gensinF//[12].toString() //isseven);
+        val smafeight = ismmafoolFem.gendualF//[14].toString() //iseight);
+        val smafnine =
+            ismmafoolFem.genplurarF!!.replace("[", "").replace("]", "")//[16].toString() //isnine);
 
         //     FontSIzeSelection(holder);
         SetTypeFace(holder)
-        holder.imafoolfemone.text = smafone
+      /*  holder.imafoolfemone.text = smafone
         holder.imafoolfemtwo.text = smaftwo
         holder.imafoolfemthree.text = smafthree
         holder.imafoolfemfour.text = smaffour
@@ -226,23 +302,39 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
         holder.imafoolfemsix.text = smafsix
         holder.imafoolfemseven.text = smafseven
         holder.imafoolfemeight.text = smafeight
-        holder.imafoolfemnine.text = smafnine
+        holder.imafoolfemnine.text = smafnine*/
+
+        setBilingualText(holder.imafoolfemone, ismmafoolFem.nomsinM.toString(), engMafool1?.nomsinF)
+        setBilingualText(holder. imafoolfemtwo, ismmafoolFem.accsinM.toString(), engMafool1 ?.accsinF)
+        setBilingualText(holder. imafoolfemthree, ismmafoolFem.gensinM.toString(), engMafool1 ?.gensinF)
+        setBilingualText(holder. imafoolfemfour, ismmafoolFem.nomdualM.toString(), engMafool1 ?.nomdualF)
+        setBilingualText(holder. imafoolfemfive, ismmafoolFem.accdualM.toString(), engMafool1 ?.accdualF)
+        setBilingualText(holder. imafoolfemsix, ismmafoolFem.gendualM.toString(), engMafool1 ?.gendualF)
+        setBilingualText(holder. imafoolfemseven, ismmafoolFem.nomplurarM.toString(), engMafool1 ?.nomplurarF)
+        setBilingualText(holder. imafoolfemeight, ismmafoolFem.accplurarlM.toString(), engMafool1 ?.accplurarlF)
+        setBilingualText(holder. imafoolfemnine, ismmafoolFem.genplurarM.toString(), engMafool1?.genplurarF)
+
+
     }
 
-    private fun IsmMafool(ismmafoolMas: FaelMafool, holder: ViewHolder, position: Int) {
+    private fun IsmMafool(
+        ismmafoolMas: FaelMafool,
+        engMafool1: FaelMafool?,
+        holder: ViewHolder,
+        position: Int
+    ) {
 
 
-
-        val smafone =  ismmafoolMas.nomsinM!!.replace("[", "").replace("]", "")//[2].toString() //istwo);
-        val smaftwo=ismmafoolMas.nomdualM
-        val smafthree =  ismmafoolMas.nomplurarM//[4].toString() //isthree);
-        val smaffour =  ismmafoolMas.accsinM//[6].toString() //isfour);
-        val smaffive =  ismmafoolMas.accdualM//[8].toString() //isfive);
-        val smafsix =  ismmafoolMas.accplurarlM//[10].toString() //issix);
-        val smafseven =  ismmafoolMas.gensinM//[12].toString() //isseven);
-        val smafeight =  ismmafoolMas.gendualM//[14].toString() //iseight);
-        val smafnine =  ismmafoolMas.genplurarM//[16].toString() //isnine);
-
+        val smafone =
+            ismmafoolMas.nomsinM!!.replace("[", "").replace("]", "")//[2].toString() //istwo);
+        val smaftwo = ismmafoolMas.nomdualM
+        val smafthree = ismmafoolMas.nomplurarM//[4].toString() //isthree);
+        val smaffour = ismmafoolMas.accsinM//[6].toString() //isfour);
+        val smaffive = ismmafoolMas.accdualM//[8].toString() //isfive);
+        val smafsix = ismmafoolMas.accplurarlM//[10].toString() //issix);
+        val smafseven = ismmafoolMas.gensinM//[12].toString() //isseven);
+        val smafeight = ismmafoolMas.gendualM//[14].toString() //iseight);
+        val smafnine = ismmafoolMas.genplurarM//[16].toString() //isnine);
 
 
         //     FontSIzeSelection(holder);
@@ -256,6 +348,22 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
         holder.imafseven.text = smafseven
         holder.imafeight.text = smafeight
         holder.imafnine.text = smafnine
+
+        setBilingualText(holder. imafone, ismmafoolMas.nomsinM.toString(), engMafool1?.nomsinM)
+        setBilingualText(holder.  imaftwo, ismmafoolMas.accsinM.toString(), engMafool1 ?.accsinM)
+        setBilingualText(holder.  imafthree, ismmafoolMas.gensinM.toString(), engMafool1 ?.gensinM)
+        setBilingualText(holder. imaffour, ismmafoolMas.nomdualM.toString(), engMafool1 ?.nomdualM)
+        setBilingualText(holder. imaffive, ismmafoolMas.accdualM.toString(), engMafool1 ?.accdualM)
+        setBilingualText(holder. imafsix, ismmafoolMas.gendualM.toString(), engMafool1 ?.gendualM)
+        setBilingualText(holder. imafseven, ismmafoolMas.nomplurarM.toString(), engMafool1 ?.nomplurarM)
+        setBilingualText(holder. imafeight, ismmafoolMas.accplurarlM.toString(), engMafool1 ?.accplurarlM)
+        setBilingualText(holder. imafnine, ismmafoolMas.genplurarM.toString(), engMafool1?.genplurarM)
+
+
+
+
+
+
     }
 
     private fun SetTypeFace(holder: ViewHolder) {
@@ -460,76 +568,8 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
         View.OnClickListener // current clickListerner
     {
         //  public final TextView ayah_number;
-     /*   var madhihua: TextView?=null
-        val madhihuma: TextView
-        val madhihum: TextView
-        val madhihia: TextView
-        val madhihumaf: TextView
-        val madhihunna: TextView
-        val madhianta: TextView
-        val madhiantuma: TextView
-        val madhiantum: TextView
-        val madhianti: TextView
-        val madhiantumaf: TextView
-        val madhiantunna: TextView
-        val madhiana: TextView
-        val madhinahnu: TextView
-        val muzhua: TextView
-        val muzhuma: TextView
-        val muzhum: TextView
-        val muzhia: TextView
-        val muzhumaf: TextView
-        val muzhunna: TextView
-        val muzanta: TextView
-        val muzantuma: TextView
-        val muzantum: TextView
-        val muzanti: TextView
-        val muzantumaf: TextView
-        val muzantunna: TextView
-        val muzana: TextView
-        val muznahnu: TextView
-        val madimajhua: TextView
-        val madimajhuma: TextView
-        val madimajhum: TextView
-        val madimajhia: TextView
-        val madimajhumaf: TextView
-        val madimajhunna: TextView
-        val madimajanta: TextView
-        val madimajantuma: TextView
-        val madimajantum: TextView
-        val madimajanti: TextView
-        val madimajantumaf: TextView
-        val madimajantunna: TextView
-        val madimajana: TextView
-        val madimajnahnu: TextView
-        val muzmajhua: TextView
-        val muzmajhuma: TextView
-        val muzmajhum: TextView
-        val muzmajhia: TextView
-        val muzmajhumaf: TextView
-        val muzmajhunna: TextView
-        val muzmajanta: TextView
-        val muzmajantuma: TextView
-        val muzmajantum: TextView
-        val muzmajanti: TextView
-        val muzmajantumaf: TextView
-        val muzmajantunna: TextView
-        val muzmajana: TextView
-        val muzmajnahnu: TextView
-        val amranta: TextView
-        val amrantuma: TextView
-        val amrantum: TextView
-        val amranti: TextView
-        val amrantumaf: TextView
-        val amrantunna: TextView
-        val nahiamranta: TextView
-        val nahiamrantuma: TextView
-        val nahiamrantum: TextView
-        val nahiamranti: TextView
-        val nahiamrantumaf: TextView
-        val nahiamrantunna: TextView
-*/
-        // imafmnine
+             // imafmnine
+
         val isone: TextView
         val istwo: TextView
         val isthree: TextView
@@ -566,51 +606,7 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
         val imafoolfemseven: TextView
         val imafoolfemeight: TextView
         val imafoolfemnine: TextView
-    /*    val mifalone: TextView
-        val mifaltwo: TextView
-        val mifalthree: TextView
-        val mifalfour: TextView
-        val mifalfive: TextView
-        val mifalsix: TextView
-        val mifalseven: TextView
-        val mifaleight: TextView
-        val mifalnine: TextView
-        val mifalatunone: TextView
-        val mifalatuntwo: TextView
-        val mifalatunthree: TextView
-        val mifalatunfour: TextView
-        val mifalatunfive: TextView
-        val mifalatunsix: TextView
-        val mifalatunseven: TextView
-        val mifalatuneight: TextView
-        val mifalatunnine: TextView
-        val mifaalone: TextView
-        val mifaaltwo: TextView
-        val mifaalthree: TextView
-        val mifaalfour: TextView
-        val mifaalfive: TextView
-        val mifaalsix: TextView
-        val mifaalseven: TextView
-        val mifaaleight: TextView
-        val mifaalnine: TextView
-        val mafalunone: TextView
-        val mafaluntwo: TextView
-        val mafalunthree: TextView
-        val mafalunfour: TextView
-        val mafalunfive: TextView
-        val mafalunsix: TextView
-        val mafalunseven: TextView
-        val mafaluneight: TextView
-        val mafalunnine: TextView
-        val mifalunone: TextView
-        val mifaluntwo: TextView
-        val mifalunthree: TextView
-        val mifalunfour: TextView
-        val mifalunfive: TextView
-        val mifalunsix: TextView
-        val mifalunseven: TextView
-        val mifaluneight: TextView
-        val mifalunnine: TextView*/
+
         val sin1: TextView
         val dual1: TextView
         val plu1: TextView
@@ -620,31 +616,31 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
         val sin3: TextView
         val dual3: TextView
         val plu3: TextView
-        var sin4: TextView?=null
-        var dual4: TextView?=null
-        var plu4: TextView?=null
+        var sin4: TextView? = null
+        var dual4: TextView? = null
+        var plu4: TextView? = null
         val nom: TextView
         val acc: TextView
         val gen: TextView
-        var nom1: TextView?=null
-        var acc1: TextView?=null
-        var gen1: TextView?=null
-        var nom2: TextView?=null
-        var acc2: TextView?=null
-        var gen2: TextView?=null
-        var nom3: TextView?=null
-        var acc3: TextView?=null
-        var gen3: TextView?=null
+        var nom1: TextView? = null
+        var acc1: TextView? = null
+        var gen1: TextView? = null
+        var nom2: TextView? = null
+        var acc2: TextView? = null
+        var gen2: TextView? = null
+        var nom3: TextView? = null
+        var acc3: TextView? = null
+        var gen3: TextView? = null
         var apmas: TextView
         var apfem: TextView
         var ppmas: TextView
         var ppfem: TextView
 
         init {
-            if(isTraditional){
-            sin4 = view.findViewById(R.id.singular4)
-            dual4 = view.findViewById(R.id.dual4)
-            plu4 = view.findViewById(R.id.plural4)
+            if (isTraditional) {
+                sin4 = view.findViewById(R.id.singular4)
+                dual4 = view.findViewById(R.id.dual4)
+                plu4 = view.findViewById(R.id.plural4)
 
                 nom1 = view.findViewById(R.id.nominative1)
                 acc1 = view.findViewById(R.id.accusative1)
@@ -655,7 +651,7 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
                 nom3 = view.findViewById(R.id.nominative3)
                 acc3 = view.findViewById(R.id.accusative3)
                 gen3 = view.findViewById(R.id.genitive3)
-             }
+            }
             nom = view.findViewById(R.id.nominative)
             acc = view.findViewById(R.id.accusative)
             gen = view.findViewById(R.id.genitive)
@@ -673,77 +669,6 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
             apfem = view.findViewById(R.id.apfem)
             ppmas = view.findViewById(R.id.ppmas)
             ppfem = view.findViewById(R.id.ppfem)
-/*            madhihua = view.findViewById(R.id.madhihua)
-            madhihuma = view.findViewById(R.id.madhihuma)
-            madhihum = view.findViewById(R.id.madihum)
-            madhihia = view.findViewById(R.id.madhihia)
-            madhihumaf = view.findViewById(R.id.madhihumaf)
-            madhihunna = view.findViewById(R.id.madihunna)
-            madhianta = view.findViewById(R.id.madhianta)
-            madhiantuma = view.findViewById(R.id.madhiantuma)
-            madhiantum = view.findViewById(R.id.madhiantum)
-            madhianti = view.findViewById(R.id.madhianti)
-            madhiantunna = view.findViewById(R.id.madhiantumaf)
-            madhiantumaf = view.findViewById(R.id.madhiantunna)
-            madhiana = view.findViewById(R.id.madhiana)
-            madhinahnu = view.findViewById(R.id.madhinahnu)
-            muzhua = view.findViewById(R.id.muzhua)
-            muzhuma = view.findViewById(R.id.muzhuma)
-            muzhum = view.findViewById(R.id.muzhum)
-            muzhia = view.findViewById(R.id.muzhia)
-            muzhumaf = view.findViewById(R.id.muzhumaf)
-            muzhunna = view.findViewById(R.id.muzhunna)
-            muzanta = view.findViewById(R.id.muzanta)
-            muzantuma = view.findViewById(R.id.muzantuma)
-            muzantum = view.findViewById(R.id.muzantum)
-            muzanti = view.findViewById(R.id.muzanti)
-            muzantumaf = view.findViewById(R.id.muzantumaf)
-            muzantunna = view.findViewById(R.id.muzantunna)
-            muzana = view.findViewById(R.id.muzana)
-            muznahnu = view.findViewById(R.id.muznahnu)*/
-            //
-/*            madimajhua = view.findViewById(R.id.madimajhua)
-            madimajhuma = view.findViewById(R.id.madimajhuma)
-            madimajhum = view.findViewById(R.id.madimajhum)
-            madimajhia = view.findViewById(R.id.madimajhia)
-            madimajhumaf = view.findViewById(R.id.madimajhumaf)
-            madimajhunna = view.findViewById(R.id.madimajhunna)
-            madimajanta = view.findViewById(R.id.madimajanta)
-            madimajantuma = view.findViewById(R.id.madimajantuma)
-            madimajantum = view.findViewById(R.id.madimajantum)
-            madimajanti = view.findViewById(R.id.madimajanti)
-            madimajantumaf = view.findViewById(R.id.madimajantumaf)
-            madimajantunna = view.findViewById(R.id.madimajantunna)
-            madimajana = view.findViewById(R.id.madimajana)
-            madimajnahnu = view.findViewById(R.id.madimajnahnu)
-            ///muzmajhool
-            muzmajhua = view.findViewById(R.id.muzmajhua)
-            muzmajhuma = view.findViewById(R.id.muzmajhuma)
-            muzmajhum = view.findViewById(R.id.muzmajhum)
-            muzmajhia = view.findViewById(R.id.muzmajhia)
-            muzmajhumaf = view.findViewById(R.id.muzmajhumaf)
-            muzmajhunna = view.findViewById(R.id.muzmajhunna)
-            muzmajanta = view.findViewById(R.id.muzmajanta)
-            muzmajantuma = view.findViewById(R.id.muzmajantuma)
-            muzmajantum = view.findViewById(R.id.muzmajantum)
-            muzmajanti = view.findViewById(R.id.muzmajanti)
-            muzmajantumaf = view.findViewById(R.id.muzmajantumaf)
-            muzmajantunna = view.findViewById(R.id.muzmajantunna)
-            muzmajana = view.findViewById(R.id.muzmajana)
-            muzmajnahnu = view.findViewById(R.id.muzmajnahnu)
-            //
-            amranta = view.findViewById(R.id.amranta)
-            amrantuma = view.findViewById(R.id.amrantuma)
-            amrantum = view.findViewById(R.id.amrantum)
-            amranti = view.findViewById(R.id.amranti)
-            amrantumaf = view.findViewById(R.id.amrantumaf)
-            amrantunna = view.findViewById(R.id.amrantunna)
-            nahiamranta = view.findViewById(R.id.nahiamranta)
-            nahiamrantuma = view.findViewById(R.id.nahiamrantuma)
-            nahiamrantum = view.findViewById(R.id.nahiamrantum)
-            nahiamranti = view.findViewById(R.id.nahiamranti)
-            nahiamrantumaf = view.findViewById(R.id.nahiamrantumaf)
-            nahiamrantunna = view.findViewById(R.id.nahiamrantunna)*/
             //ismfael masculine
             ismfemone = view.findViewById(R.id.ismfemone)
             //  tv.setText(R.string.faelmazi); // 2
@@ -786,51 +711,7 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
             imafoolfemseven = view.findViewById(R.id.imafoolfemseven)
             imafoolfemeight = view.findViewById(R.id.imafoolfemeight)
             imafoolfemnine = view.findViewById(R.id.imafoolfemnine)
-           /* mifalone = view.findViewById(R.id.mifalone)
-            mifaltwo = view.findViewById(R.id.mifaltwo)
-            mifalthree = view.findViewById(R.id.mifalthree)
-            mifalfour = view.findViewById(R.id.mifalfour)
-            mifalfive = view.findViewById(R.id.mifalfive)
-            mifalsix = view.findViewById(R.id.mifalsix)
-            mifalseven = view.findViewById(R.id.mifalseven)
-            mifaleight = view.findViewById(R.id.mifaleight)
-            mifalnine = view.findViewById(R.id.mifalnine)
-            mifalatunone = view.findViewById(R.id.mifalatunone)
-            mifalatuntwo = view.findViewById(R.id.mifalatuntwo)
-            mifalatunthree = view.findViewById(R.id.mifalatunthree)
-            mifalatunfour = view.findViewById(R.id.mifalatunfour)
-            mifalatunfive = view.findViewById(R.id.mifalatunfive)
-            mifalatunsix = view.findViewById(R.id.mifalatunsix)
-            mifalatunseven = view.findViewById(R.id.mifalatunseven)
-            mifalatuneight = view.findViewById(R.id.mifalatuneight)
-            mifalatunnine = view.findViewById(R.id.mifalatunnine)
-            mifaalone = view.findViewById(R.id.mifaalone)
-            mifaaltwo = view.findViewById(R.id.mifaaltwo)
-            mifaalthree = view.findViewById(R.id.mifaalthree)
-            mifaalfour = view.findViewById(R.id.mifaalfour)
-            mifaalfive = view.findViewById(R.id.mifaalfive)
-            mifaalsix = view.findViewById(R.id.mifaalsix)
-            mifaalseven = view.findViewById(R.id.mifaalseven)
-            mifaaleight = view.findViewById(R.id.mifaaleight)
-            mifaalnine = view.findViewById(R.id.mifaalnine)
-            mafalunone = view.findViewById(R.id.mafalunone)
-            mafaluntwo = view.findViewById(R.id.mafaluntwo)
-            mafalunthree = view.findViewById(R.id.mafalunthree)
-            mafalunfour = view.findViewById(R.id.mafalunfour)
-            mafalunfive = view.findViewById(R.id.mafalunfive)
-            mafalunsix = view.findViewById(R.id.mafalunsix)
-            mafalunseven = view.findViewById(R.id.mafalunseven)
-            mafaluneight = view.findViewById(R.id.mafaluneight)
-            mafalunnine = view.findViewById(R.id.mafalunnine)
-            mifalunone = view.findViewById(R.id.mifalunone)
-            mifaluntwo = view.findViewById(R.id.mifaluntwo)
-            mifalunthree = view.findViewById(R.id.mifalunthree)
-            mifalunfour = view.findViewById(R.id.mifalunfour)
-            mifalunfive = view.findViewById(R.id.mifalunfive)
-            mifalunsix = view.findViewById(R.id.mifalunsix)
-            mifalunseven = view.findViewById(R.id.mifalunseven)
-            mifaluneight = view.findViewById(R.id.mifaluneight)
-            mifalunnine = view.findViewById(R.id.mifalunnine)*/
+
             view.setOnClickListener(this) // current clickListerner
             view.setOnClickListener(this) // current clickListerner
         }
@@ -840,5 +721,8 @@ class IsmFaelIsmMafoolSarfKabeerAdapter(
                 mItemClickListener!!.onItemClick(v, layoutPosition)
             }
         }
+
+
+
     }
 }

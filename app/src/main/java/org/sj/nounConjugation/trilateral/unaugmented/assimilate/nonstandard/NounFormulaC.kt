@@ -25,7 +25,7 @@ import org.sj.verbConjugation.util.ArabCharUtil
 class NounFormulaC : NounFormula {
     constructor(root: UnaugmentedTrilateralRoot, suffixNo: String) {
         this.root = root!!
-        this.suffixNo = suffixNo.toInt() + 1
+        this.suffixNo = (suffixNo.toIntOrNull() ?: 0) + 1
         suffix = AssimilateFormulaCSuffixContainer.Companion.instance.get(this.suffixNo - 1)
             .replace(" ".toRegex(), "")
     }

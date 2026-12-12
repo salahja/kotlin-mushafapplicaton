@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "360355eb93e16e10fad83a0a412db50f",
+    "identityHash": "624b318814be610a2b09144527554bb8",
     "entities": [
       {
         "tableName": "mazeed",
@@ -283,12 +283,98 @@
         },
         "indices": [],
         "foreignKeys": []
+      },
+      {
+        "tableName": "verbsquran",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`verb` TEXT, `root` TEXT, `thulathibab` TEXT, `form` INTEGER NOT NULL, `chaptername` TEXT, `frequency` INTEGER NOT NULL, `meaning` TEXT, `past` TEXT, `activepart` TEXT, `passpart` TEXT, `masdar` TEXT, `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "verb",
+            "columnName": "verb",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "root",
+            "columnName": "root",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "thulathibab",
+            "columnName": "thulathibab",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "form",
+            "columnName": "form",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "chaptername",
+            "columnName": "chaptername",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "frequency",
+            "columnName": "frequency",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "meaning",
+            "columnName": "meaning",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "past",
+            "columnName": "past",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "activepart",
+            "columnName": "activepart",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "passpart",
+            "columnName": "passpart",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "masdar",
+            "columnName": "masdar",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
       }
     ],
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '360355eb93e16e10fad83a0a412db50f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '624b318814be610a2b09144527554bb8')"
     ]
   }
 }

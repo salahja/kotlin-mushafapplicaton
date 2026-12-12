@@ -2,9 +2,11 @@ package database
 
 import android.content.Context
 import com.example.mushafconsolidated.Utils
+import database.Dao.VerbsQuranDao
 import database.entity.MazeedEntity
 import database.entity.MujarradVerbs
 import database.entity.QuranVerbsEntity
+import database.entity.VerbsQuranEntity
 import database.entity.kov
 
 class VerbDatabaseUtils(context: Context?) {
@@ -33,6 +35,8 @@ class VerbDatabaseUtils(context: Context?) {
         return database.QuranicVerbsDao()!!
             .updadateThulathibab(nroot, id)
     }*/
+
+
     fun getMazeedRoot(root: String?): ArrayList<MazeedEntity> {
         return database.mazeedDao()!!.getMazeedRoot(root) as ArrayList<MazeedEntity>
     }
@@ -46,6 +50,9 @@ class VerbDatabaseUtils(context: Context?) {
   fun rootMeaningFilterByFrom(root:String,form:String ): List<QuranVerbsEntity> {
     return database.quranVerbDao().getqurnicVerbMeaning(root,form)
   }
+       fun getRootMeaningParticples(root:String, form: Int, thulathibab:String ): List<VerbsQuranEntity> {
+        return database.VerbsQuranDao().getVerbMeaning(root,form,thulathibab)
+    }
 
     companion object {
         private lateinit var database: VerbDatabase

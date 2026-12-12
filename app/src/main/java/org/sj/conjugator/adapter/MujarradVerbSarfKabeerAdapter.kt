@@ -12,6 +12,7 @@ import com.example.mushafconsolidated.R
 import com.example.utility.QuranGrammarApplication
 import org.sj.conjugator.interfaces.OnItemClickListener
 import org.sj.conjugator.utilities.SharedPref
+import org.sj.data.EnglishConjugationResult
 import org.sj.data.MujarradResult
 import org.sj.verbConjugation.Amr
 import org.sj.verbConjugation.MadhiMudharay
@@ -19,9 +20,9 @@ import org.sj.verbConjugation.NahiAmr
 
 class MujarradVerbSarfKabeerAdapter(
     private var sarfSagheer: MujarradResult?,
+    private val englishResult: EnglishConjugationResult?,
     private val context: Context
-) :
-    RecyclerView.Adapter<MujarradVerbSarfKabeerAdapter.ViewHolder>() {
+) : RecyclerView.Adapter<MujarradVerbSarfKabeerAdapter.ViewHolder>() {
     var bookmarkpostion = 0
     var mItemClickListener: OnItemClickListener? = null
     private var arabicTypeface: Typeface? = null
@@ -75,17 +76,27 @@ class MujarradVerbSarfKabeerAdapter(
 
 
 
+        val engMadhiMaroof = englishResult?.madhiMudharayList?.getOrNull(0)
+        val engMadhiMajhool = englishResult?.madhiMudharayList?.getOrNull(1)
+        val engMudharayMaroof = englishResult?.madhiMudharayList?.getOrNull(2)
+        val engMudharayMajhool = englishResult?.madhiMudharayList?.getOrNull(3)
+        val engAmr = englishResult?.amrList?.getOrNull(0)
+        val engNahiAmr = englishResult?.nahiAmrList?.getOrNull(0)
 
-
-        this.MadhiMaroof(madhi as MadhiMudharay,holder, 0)
-        MudhariMaroof(mudharaymaroof as MadhiMudharay,holder, 2)
-        MadhiMajhool(madhimajhool as MadhiMudharay,holder, 1)
-        MudhariMajhool(mudharaymajhool as MadhiMudharay,holder, 3)
-      Amar(amr as Amr,holder, 4)
-      AmarNahi(nahiamr as NahiAmr,holder, 5)
+        MadhiMaroof(madhi as MadhiMudharay, engMadhiMaroof, holder, 0)
+        MudhariMaroof(mudharaymaroof as MadhiMudharay, engMudharayMaroof, holder, 2)
+        MadhiMajhool(madhimajhool as MadhiMudharay, engMadhiMajhool, holder, 1)
+        MudhariMajhool(mudharaymajhool as MadhiMudharay, engMudharayMajhool, holder, 3)
+        Amar(amr as Amr, engAmr, holder, 4)
+        AmarNahi(nahiamr as NahiAmr, engNahiAmr, holder, 5)
         if (!aBoolean) {
             pronouns(holder)
         }
+
+
+
+
+
     }
 
     private fun pronouns(holder: ViewHolder) {
@@ -120,7 +131,7 @@ class MujarradVerbSarfKabeerAdapter(
         holder.nahnuid.typeface = arabicTypeface //(array[13]);
     }
 
-    private fun AmarNahi(amr: NahiAmr, holder: ViewHolder, position: Int) {
+    private fun AmarNahi(amr: NahiAmr, engNahiAmr: NahiAmr?, holder: ViewHolder, position: Int) {
         val anta: String
         val antuma: String
         val antum: String
@@ -178,15 +189,27 @@ class MujarradVerbSarfKabeerAdapter(
         holder.nahiamranti.typeface = arabicTypeface
         holder.nahiamrantumaf.typeface = arabicTypeface
         holder.nahiamrantunna.typeface = arabicTypeface
-        holder.nahiamranta.text = anta
+
+      /*  holder.nahiamranta.text = anta
         holder.nahiamrantuma.text = antuma
         holder.nahiamrantum.text = antum
         holder.nahiamranti.text = anti
         holder.nahiamrantumaf.text = antumaf
-        holder.nahiamrantunna.text = antunna
+        holder.nahiamrantunna.text = antunna*/
+
+        setBilingualText(holder.nahiamranta, anta, engNahiAmr?.anta)
+        setBilingualText(holder.nahiamrantuma, antuma, engNahiAmr?.antuma)
+        setBilingualText(holder.nahiamrantum, antum, engNahiAmr?.antum)
+        setBilingualText(holder.nahiamranti, anti, engNahiAmr?.anti)
+        setBilingualText(holder.nahiamrantumaf, antumaf, engNahiAmr?.antumaf)
+        setBilingualText(holder.nahiamrantunna, antunna, engNahiAmr?.antunna)
+
+
+
+
     }
 
-    private fun Amar(amr: Amr, holder: ViewHolder, position: Int) {
+    private fun Amar(amr: Amr, engAmr: Amr?, holder: ViewHolder, position: Int) {
         val anta: String
         val antuma: String
         val antum: String
@@ -244,15 +267,35 @@ class MujarradVerbSarfKabeerAdapter(
         holder.amranti.typeface = arabicTypeface
         holder.amrantumaf.typeface = arabicTypeface
         holder.amrantunna.typeface = arabicTypeface
-        holder.amranta.text = anta
+
+
+        /*holder.amranta.text = anta
         holder.amrantuma.text = antuma
         holder.amrantum.text = antum
         holder.amranti.text = anti
         holder.amrantumaf.text = antumaf
-        holder.amrantunna.text = antunna
+        holder.amrantunna.text = antunna*/
+
+
+        setBilingualText(holder.amranta, anta, engAmr?.anta)
+        setBilingualText(holder.amrantuma, antuma, engAmr?.antuma)
+        setBilingualText(holder.amrantum, antum, engAmr?.antum)
+        setBilingualText(holder.amranti, anti, engAmr?.anti)
+        setBilingualText(holder.amrantumaf, antumaf, engAmr?.antumaf)
+        setBilingualText(holder.amrantunna, antunna, engAmr?.antunna)
+
+
+
+
+
     }
 
-    private fun MudhariMajhool(mudharaymajhool: MadhiMudharay, holder: ViewHolder, position: Int) {
+    private fun MudhariMajhool(
+        mudharaymajhool: MadhiMudharay,
+        engMudharayMajhool: MadhiMudharay?,
+        holder: ViewHolder,
+        position: Int
+    ) {
         val hua: String
         val huma: String
         val hum: String
@@ -377,7 +420,8 @@ class MujarradVerbSarfKabeerAdapter(
         holder.muzmajantunna.typeface = arabicTypeface
         holder.muzmajana.typeface = arabicTypeface
         holder.muzmajnahnu.typeface = arabicTypeface
-        holder.muzmajhua.text = hua
+
+     /*   holder.muzmajhua.text = hua
         holder.muzmajhuma.text = huma
         holder.muzmajhum.text = hum
         holder.muzmajhia.text = hia
@@ -391,7 +435,30 @@ class MujarradVerbSarfKabeerAdapter(
         holder.muzmajantunna.text = antunna
         holder.muzmajana.text = ana
         //
-        holder.muzmajnahnu.text = nahnu
+        holder.muzmajnahnu.text = nahnu*/
+
+
+        setBilingualText(holder.muzmajhua, hua, engMudharayMajhool?.hua)
+        setBilingualText(holder.muzmajhuma, huma, engMudharayMajhool?.huma)
+        setBilingualText(holder.muzmajhum, hum, engMudharayMajhool?.hum)
+        setBilingualText(holder.muzmajhia, hia, engMudharayMajhool?.hia)
+        setBilingualText(holder.muzmajhumaf, humaf, engMudharayMajhool?.humaf)
+        setBilingualText(holder.muzmajhunna, hunna, engMudharayMajhool?.hunna)
+        setBilingualText(holder.muzmajanta, anta, engMudharayMajhool?.anta)
+        setBilingualText(holder.muzmajantuma, antuma, engMudharayMajhool?.antuma)
+        setBilingualText(holder.muzmajantum, antum, engMudharayMajhool?.antum)
+        setBilingualText(holder.muzmajanti, anti, engMudharayMajhool?.anti)
+        setBilingualText(holder.muzmajantumaf, antumaf, engMudharayMajhool?.antumaf)
+        setBilingualText(holder.muzmajantunna, antunna, engMudharayMajhool?.antunna)
+        setBilingualText(holder.muzmajana, ana, engMudharayMajhool?.ana)
+        setBilingualText(holder.muzmajnahnu, nahnu, engMudharayMajhool?.nahnu)
+
+
+
+
+
+
+
         FontSIzeSelection(holder)
     }
 
@@ -492,7 +559,12 @@ class MujarradVerbSarfKabeerAdapter(
         }
     }
 
-    private fun MadhiMajhool(madhimajhool : MadhiMudharay,   holder: ViewHolder, position: Int) {
+    private fun MadhiMajhool(
+        madhimajhool: MadhiMudharay,
+        engMadhiMajhool: MadhiMudharay?,
+        holder: ViewHolder,
+        position: Int
+    ) {
         val hua: String
         val huma: String
         val hum: String
@@ -614,7 +686,8 @@ class MujarradVerbSarfKabeerAdapter(
         holder.madimajantunna.typeface = arabicTypeface
         holder.madimajana.typeface = arabicTypeface
         holder.madimajnahnu.typeface = arabicTypeface
-        holder.madimajhua.text = hua
+
+   /*     holder.madimajhua.text = hua
         holder.madimajhuma.text = huma
         holder.madimajhum.text = hum
         holder.madimajhia.text = hia
@@ -627,10 +700,35 @@ class MujarradVerbSarfKabeerAdapter(
         holder.madimajantumaf.text = antumaf
         holder.madimajantunna.text = antunna
         holder.madimajana.text = ana
-        holder.madimajnahnu.text = nahnu
+        holder.madimajnahnu.text = nahnu*/
+
+        setBilingualText(holder.madimajhua, hua, engMadhiMajhool?.hua)
+        setBilingualText(holder.madimajhuma, huma, engMadhiMajhool?.huma)
+        setBilingualText(holder.madimajhum, hum, engMadhiMajhool?.hum)
+        setBilingualText(holder.madimajhia, hia, engMadhiMajhool?.hia)
+        setBilingualText(holder.madimajhumaf, humaf, engMadhiMajhool?.humaf)
+        setBilingualText(holder.madimajhunna, hunna, engMadhiMajhool?.hunna)
+        setBilingualText(holder.madimajanta, anta, engMadhiMajhool?.anta)
+        setBilingualText(holder.madimajantuma, antuma, engMadhiMajhool?.antuma)
+        setBilingualText(holder.madimajantum, antum, engMadhiMajhool?.antum)
+        setBilingualText(holder.madimajanti, anti, engMadhiMajhool?.anti)
+        setBilingualText(holder.madimajantumaf, antumaf, engMadhiMajhool?.antumaf)
+        setBilingualText(holder.madimajantunna, antunna, engMadhiMajhool?.antunna)
+        setBilingualText(holder.madimajana, ana, engMadhiMajhool?.ana)
+        setBilingualText(holder.madimajnahnu, nahnu, engMadhiMajhool?.nahnu)
+
+
+
+
+
     }
 
-    private fun MudhariMaroof(mudharaymaroof: MadhiMudharay, holder: ViewHolder, position: Int) {
+    private fun MudhariMaroof(
+        mudharaymaroof: MadhiMudharay,
+        engMudharayMaroof: MadhiMudharay?,
+        holder: ViewHolder,
+        position: Int
+    ) {
         val hua: String
         val huma: String
         val hum: String
@@ -752,7 +850,8 @@ class MujarradVerbSarfKabeerAdapter(
         holder.muzantunna.typeface = arabicTypeface
         holder.muzana.typeface = arabicTypeface
         holder.muznahnu.typeface = arabicTypeface
-        holder.muzhua.text = hua
+
+    /*    holder.muzhua.text = hua
         holder.muzhuma.text = huma
         holder.muzhum.text = hum
         holder.muzhia.text = hia
@@ -765,10 +864,33 @@ class MujarradVerbSarfKabeerAdapter(
         holder.muzantumaf.text = antumaf
         holder.muzantunna.text = antunna
         holder.muzana.text = ana
-        holder.muznahnu.text = nahnu
+        holder.muznahnu.text = nahnu*/
+
+        setBilingualText(holder.muzhua, hua, engMudharayMaroof?.hua)
+        setBilingualText(holder.muzhuma, huma, engMudharayMaroof?.huma)
+        setBilingualText(holder.muzhum, hum, engMudharayMaroof?.hum)
+        setBilingualText(holder.muzhia, hia, engMudharayMaroof?.hia)
+        setBilingualText(holder.muzhumaf, humaf, engMudharayMaroof?.humaf)
+        setBilingualText(holder.muzhunna, hunna, engMudharayMaroof?.hunna)
+        setBilingualText(holder.muzanta, anta, engMudharayMaroof?.anta)
+        setBilingualText(holder.muzantuma, antuma, engMudharayMaroof?.antuma)
+        setBilingualText(holder.muzantum, antum, engMudharayMaroof?.antum)
+        setBilingualText(holder.muzanti, anti, engMudharayMaroof?.anti)
+        setBilingualText(holder.muzantumaf, antumaf, engMudharayMaroof?.antumaf)
+        setBilingualText(holder.muzantunna, antunna, engMudharayMaroof?.antunna)
+        setBilingualText(holder.muzana, ana, engMudharayMaroof?.ana)
+        setBilingualText(holder.muznahnu, nahnu, engMudharayMaroof?.nahnu)
+
+
+
     }
 
-    private fun MadhiMaroof(madhi: MadhiMudharay, holder: ViewHolder, position: Int) {
+    private fun MadhiMaroof(
+        madhi: MadhiMudharay,
+        engMadhi: MadhiMudharay?,
+        holder: ViewHolder,
+        position: Int
+    ) {
         val hua: String
         val huma: String
         val hum: String
@@ -905,6 +1027,25 @@ class MujarradVerbSarfKabeerAdapter(
         holder.madhiantumaf.typeface = arabicTypeface
         holder.madhiana.typeface = arabicTypeface
         holder.madhinahnu.typeface = arabicTypeface
+
+        setBilingualText(holder.madhihua, hua, engMadhi?.hua)
+        setBilingualText(holder.madhihuma, huma, engMadhi?.huma)
+        setBilingualText(holder.madhihum, hum, engMadhi?.hum)
+        setBilingualText(holder.madhihia, hia, engMadhi?.hia)
+        setBilingualText(holder.madhihumaf, humaf, engMadhi?.humaf)
+        setBilingualText(holder.madhihunna, hunna, engMadhi?.hunna)
+        setBilingualText(holder.madhianta, anta, engMadhi?.anta)
+        setBilingualText(holder.madhiantuma, antuma, engMadhi?.antuma)
+        setBilingualText(holder.madhiantum, antum, engMadhi?.antum)
+        setBilingualText(holder.madhianti, anti, engMadhi?.anti)
+        setBilingualText(holder.madhiantumaf, antumaf, engMadhi?.antumaf)
+        setBilingualText(holder.madhiantunna, antunna, engMadhi?.antunna)
+        setBilingualText(holder.madhiana, ana, engMadhi?.ana)
+        setBilingualText(holder.madhinahnu, nahnu, engMadhi?.nahnu)
+
+
+/*
+
         holder.madhihua.text = hua
         holder.madhihua.text = hua
         holder.madhihuma.text = huma
@@ -920,6 +1061,32 @@ class MujarradVerbSarfKabeerAdapter(
         holder.madhiantunna.text = antunna
         holder.madhiana.text = ana
         holder.madhinahnu.text = nahnu
+        */
+
+    }
+
+    private fun setBilingualText(textView: TextView, arabicText: String, englishText: String?) {
+        textView.typeface = arabicTypeface
+        if (englishText.isNullOrBlank()) {
+            textView.text = arabicText
+            return
+        }
+        val combined = "$arabicText\n$englishText"
+        val spannable = android.text.SpannableString(combined).apply {
+            setSpan(
+                android.text.style.RelativeSizeSpan(0.62f),
+                arabicText.length + 1,
+                combined.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            setSpan(
+                android.text.style.ForegroundColorSpan(android.graphics.Color.parseColor("#8A8A8A")),
+                arabicText.length + 1,
+                combined.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        textView.text = spannable
     }
 
   /*  override fun getItemId(position: Int): Long {
