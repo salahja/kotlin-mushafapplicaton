@@ -69,7 +69,10 @@ import com.example.mushafconsolidatedimport.VerbFormsDialogFrag
 import com.example.utility.CorpusUtilityorig.Companion.getSpancolor
 import com.example.utility.QuranGrammarApplication
 import dagger.hilt.android.AndroidEntryPoint
+import database.Dao.VerbsQuranDao
+import database.VerbDatabaseUtils
 import database.entity.MujarradVerbs
+import database.entity.VerbsQuranEntity
 import database.verbrepo.VerbModel
 import kotlinx.coroutines.launch
 
@@ -77,7 +80,10 @@ import org.sj.conjugator.activity.ConjugatorTabsActivity
 import org.sj.conjugator.fragments.SarfSagheer
 import org.sj.conjugator.utilities.ArabicLiterals
 import org.sj.conjugator.utilities.GatherAll
+import org.sj.data.EnglishConjugationResult
+import org.sj.data.EnglishVerbConjugator
 import org.sj.data.IsmFaelMafoolResult
+import org.sj.data.QuranVerbPatternMapper
 
 import java.util.Objects
 import kotlin.collections.remove
@@ -778,6 +784,37 @@ class WordAnalysisBottomSheet : DialogFragment() {
     private fun handleMujarradVerb() {
        // val listing = GatherAll.instance.getMujarradListing(verbmood, root!!, vb.wazan!!)
         val listing = GatherAll.instance.getMujarradListing(verbmood, root ?: "", vb.wazan ?: "")
+
+
+
+// Fetch matching English row from verbsquran (form = 0 for Mujarrad, 1..9 for Mazeed)
+        val babCode = QuranVerbPatternMapper.toThulathiBab(vb.wazan)
+        val utils= VerbDatabaseUtils(requireContext())
+        val cleanRoot = (root ?: "")
+            .replace("\\s+".toRegex(), "")
+            .replace('أ', 'ء')
+            .replace('إ', 'ء')
+            .replace('آ', 'ء')
+
+        val verbList = utils.getRootMeaningParticples(
+            root = root ?: "",
+            form = 0,
+            thulathibab = babCode
+        )
+        val verbRow = verbList.firstOrNull()
+
+
+
+      //  val verbRow = database.VerbsQuranDao().getVerbMeaning(root ?: "", form = 0, thulathiBab = babCode)
+                     // database.VerbDatabase.VerbsQuranDao().getVerbMeaning(root ?: "", form = 0, thulathiBab = babCode)
+
+// Null-safe: if root is a non-Quranic classical root, englishListing is simply null
+         val englishListing: EnglishConjugationResult? = verbRow?.let {
+          EnglishVerbConjugator(it).buildAll()
+        }
+
+
+
         val ss = SarfSagheer()
      //   val alazarf = listing[4][0]
 
@@ -801,9 +838,12 @@ class WordAnalysisBottomSheet : DialogFragment() {
         ss.zarfthree = listing?.ismZarfMafilun?.get(0)?.nomsinMafilun
         ss.verbtype = listing?.verbDetailsList?.get(0)?.mazeedormujarad
         ss.wazan = listing?.verbDetailsList?.get(0)?.wazannumberorname
+        //ss.masdar= englishListing?.summary?.masdar
+        ss.masdar=(verbRow as VerbsQuranEntity).masdar
         sarfSagheerList.add(ss)
 
-        sarfSagheerList.add(ss)
+
+
         isThulathiSarfSagheer = true
         isconjugation = true
 

@@ -7,6 +7,7 @@ import androidx.room.Room.databaseBuilder
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import database.Dao.BuckwaterDao
+import database.Dao.VerbsQuranDao
 import database.Dao.kovDao
 import database.Dao.mazeedDao
 import database.Dao.mujarradDao
@@ -15,10 +16,17 @@ import database.entity.BuckwaterEntitiy
 import database.entity.MazeedEntity
 import database.entity.MujarradVerbs
 import database.entity.QuranVerbsEntity
+import database.entity.VerbsQuranEntity
 import database.entity.kov
 
 @Database(
-    entities = [MazeedEntity::class, MujarradVerbs::class, kov::class, BuckwaterEntitiy::class, QuranVerbsEntity::class],
+    entities = [MazeedEntity::class,
+        MujarradVerbs::class,
+        kov::class,
+        BuckwaterEntitiy::class,
+        QuranVerbsEntity::class,
+        VerbsQuranEntity::class
+      ],
     version = 2
 )
 abstract class VerbDatabase : RoomDatabase() {
@@ -29,17 +37,8 @@ abstract class VerbDatabase : RoomDatabase() {
     abstract fun kovDao(): kovDao
     abstract fun mujarradDao(): mujarradDao
     abstract fun mazeedDao(): mazeedDao
-  abstract fun quranVerbDao(): quranVerbDao
-
-
-
-
-
-
-
-
-
-
+    abstract fun quranVerbDao(): quranVerbDao
+  abstract fun VerbsQuranDao(): VerbsQuranDao
 
     companion object {
         var verbDatabaseInstance: VerbDatabase? = null
@@ -58,6 +57,7 @@ abstract class VerbDatabase : RoomDatabase() {
             )
                 .createFromAsset("databases/v3-conjugator.db")
                 .fallbackToDestructiveMigration()
+             //   .fallbackToDestructiveMigrationFrom(3)
                 .addCallback(initialCallBack)
                 .allowMainThreadQueries()
                 .build()

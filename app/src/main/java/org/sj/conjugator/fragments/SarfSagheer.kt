@@ -24,6 +24,7 @@ class SarfSagheer {
     var verbroot: String? = null
     var verbtype: String? = null
     var wazanname: String? = null
+    var masdar: String? = null
 
     constructor() {}
 }

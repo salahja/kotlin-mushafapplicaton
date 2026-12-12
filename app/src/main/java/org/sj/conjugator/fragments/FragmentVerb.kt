@@ -27,11 +27,14 @@ import com.google.android.material.floatingactionbutton.ExtendedFloatingActionBu
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import dagger.hilt.android.AndroidEntryPoint
 import database.VerbDatabaseUtils
+import org.sj.MazeedFormMapper
 import org.sj.conjugator.adapter.MazeedVerbSarfKabeerAdapter
 import org.sj.conjugator.adapter.MujarradVerbSarfKabeerAdapter
 import org.sj.conjugator.utilities.GatherAll
+import org.sj.data.EnglishVerbConjugator
 import org.sj.data.MazeedResult
 import org.sj.data.MujarradResult
+import org.sj.data.QuranVerbPatternMapper
 import org.sj.data.VerbConjugator
 import org.sj.verbConjugation.MadhiMudharay
 import java.util.Locale
@@ -202,29 +205,6 @@ class FragmentVerb : Fragment() {
     }
 
 
-    /*    if (dataBundle != null) {
-          val callingfragment = dataBundle.getString(MUJARRADVERBTAG)
-          if (callingfragment != null) {
-            if (callingfragment == "tverblist") {
-              callButton.visibility = View.VISIBLE
-            } else {
-              callButton.visibility = View.GONE
-            }
-          } else {
-            callButton.visibility = View.VISIBLE
-          }
-        }*/
-    //   callButton.setVisibility(View.VISIBLE);
-    /*    callButton.setOnClickListener {
-          activity?.supportFragmentManager?.popBackStack()
-          initializeTextToSpeech()
-          val past = mujarradListing?.madhiMudharayList?.get(0)
-
-          // Set language to Arabic
-
-
-        }*/
-
 
     assert(dataBundle != null)
     if (dataBundle!!.getString(VERBTYPE) == "mujarrad") {
@@ -302,16 +282,9 @@ class FragmentVerb : Fragment() {
         }
       }
 
-      //  val arabicText = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ"
-      //  textToSpeech?.speak(arabicText, TextToSpeech.QUEUE_FLUSH, null, null)
     }
 
 
-    /*  if (textToSpeech!!.language == Locale("ar")) {
-        speakListWithDelay(cleanedList)
-      } else {
-        Log.e("TextToSpeech", "Arabic language is not supported.")
-      }*/
   }
 
 
@@ -423,17 +396,59 @@ class FragmentVerb : Fragment() {
   private fun setUparrays(view: View, mainViewModel: QuranViewModel): ArrayList<ArrayList<*>> {
     recyclerView = view.findViewById(R.id.sarfrecview)
     if (isUnAugmented) {
-      ninitThulathiAdapter()
+      initMujarradThulathiAdapter()
     } else {
       initMazeedAdapter()
 
     }
     return skabeer
   }
-
-  private fun initMazeedAdapter( ) {
+  private fun initMazeedAdapter() {
     mazeedlisting = GatherAll.instance.getMazeedListing(verbmood, verbroot, augmentedFormula)
-    val utils= VerbDatabaseUtils(requireContext())
+
+    val cleanRoot = (verbroot ?: "")
+      .replace("\\s+".toRegex(), "")
+      .replace('أ', 'ء')
+      .replace('إ', 'ء')
+      .replace('آ', 'ء')
+
+    val formIndex = MazeedFormMapper.toVerbsQuranForm(augmentedFormula)
+    val utils = VerbDatabaseUtils(requireContext())
+    val verbRow = utils.getRootMeaningParticples(
+      root = cleanRoot,
+      form = formIndex,
+      thulathibab = ""
+    ).firstOrNull()
+
+    val englishListing = verbRow?.let { EnglishVerbConjugator(it).buildAll() }
+
+    val mka = MazeedVerbSarfKabeerAdapter(mazeedlisting,  requireContext(),englishListing)
+    recyclerView?.adapter = mka
+    recyclerView?.setHasFixedSize(true)
+    recyclerView?.layoutManager = LinearLayoutManager(context)
+  }
+
+  private fun initMazeedAdapterd( ) {
+    mazeedlisting = GatherAll.instance.getMazeedListing(verbmood, verbroot, augmentedFormula)
+
+
+
+    val cleanRoot = (verbroot ?: "")
+      .replace("\\s+".toRegex(), "")
+      .replace('أ', 'ء')
+      .replace('إ', 'ء')
+      .replace('آ', 'ء')
+
+    val babCode = QuranVerbPatternMapper.toThulathiBab(unaugmentedFormula)
+    val utils = VerbDatabaseUtils(requireContext())
+    val verbRow = utils.getRootMeaningParticples(
+      root = cleanRoot,
+      form = 0,
+      thulathibab = babCode
+    ).firstOrNull()
+
+    val englishListing = verbRow?.let { EnglishVerbConjugator(it).buildAll() }
+
     val quranicVerb = utils.rootMeaningFilterByFrom(verbroot.toString(),
       "I"
     )
@@ -453,36 +468,32 @@ class FragmentVerb : Fragment() {
        )
 
     val sk: MazeedVerbSarfKabeerAdapter =
-      MazeedVerbSarfKabeerAdapter(mazeedlisting, requireContext())
+      MazeedVerbSarfKabeerAdapter(mazeedlisting, requireContext(), englishListing)
     recyclerView?.adapter = sk
     recyclerView?.setHasFixedSize(true)
     recyclerView?.layoutManager = LinearLayoutManager(context)
   }
 
-  private fun ninitThulathiAdapter() {
+  private fun initMujarradThulathiAdapter() {
     mujarradListing = GatherAll.instance.getMujarradListing(verbmood, verbroot, unaugmentedFormula)
 
-    val utils= VerbDatabaseUtils(requireContext())
-    val quranicVerb = utils.rootMeaningFilterByFrom(verbroot.toString(),
-      "0"
-    )
+    val cleanRoot = (verbroot ?: "")
+      .replace("\\s+".toRegex(), "")
+      .replace('أ', 'ء')
+      .replace('إ', 'ء')
+      .replace('آ', 'ء')
 
-    val sId = surahid?.toIntOrNull()
-    val aId = ayahnumber?.toIntOrNull()
-    val wNo = wordNo?.toIntOrNull()
+    val babCode = QuranVerbPatternMapper.toThulathiBab(unaugmentedFormula)
+    val utils = VerbDatabaseUtils(requireContext())
+    val verbRow = utils.getRootMeaningParticples(
+      root = cleanRoot,
+      form = 0,
+      thulathibab = babCode
+    ).firstOrNull()
 
-    val verbCorpusList = if (sId != null && aId != null && wNo != null) {
-      mainViewModel.getVerbRootBySurahAyahWord(sId, aId, wNo).value
-    } else {
-      null
-    }
+    val englishListing = verbRow?.let { EnglishVerbConjugator(it).buildAll() }
 
-    val conjugationMap: MadhiMudharay =
-      VerbConjugator.conjugateEnglish(quranicVerb,verbCorpusList,
-      )
-
-    //  mujarradListing.removeAt(0)
-    val ska = MujarradVerbSarfKabeerAdapter(mujarradListing, requireContext())
+    val ska = MujarradVerbSarfKabeerAdapter(mujarradListing, englishListing, requireContext())
     recyclerView?.adapter = ska
     recyclerView?.setHasFixedSize(true)
     recyclerView?.layoutManager = LinearLayoutManager(context)

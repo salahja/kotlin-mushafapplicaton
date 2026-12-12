@@ -17,9 +17,12 @@ import com.example.Constant.VERBTYPE
 import com.example.mushafconsolidated.R
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import database.VerbDatabaseUtils
 import org.sj.conjugator.adapter.IsmZarffKabeerAdapter
 import org.sj.conjugator.utilities.GatherAll
+import org.sj.data.EnglishVerbConjugator
 import org.sj.data.IsmZarfResult
+import org.sj.data.QuranVerbPatternMapper
 
 
 class FragmentIsmZarf : Fragment() {
@@ -99,7 +102,34 @@ class FragmentIsmZarf : Fragment() {
         val mujarradListing: IsmZarfResult? =
             GatherAll.instance.getMujarradZarf(verbroot, unaugmentedFormula)
 
-            val ska = IsmZarffKabeerAdapter(mujarradListing, requireContext())
+
+        val cleanRoot = (verbroot ?: "")
+            .replace("\\s+".toRegex(), "")
+            .replace('أ', 'ء')
+            .replace('إ', 'ء')
+            .replace('آ', 'ء')
+        val newsarf = true
+
+
+        val babCode = QuranVerbPatternMapper.toThulathiBab(unaugmentedFormula)
+        val utils = VerbDatabaseUtils(requireContext())
+        val verbRow = utils.getRootMeaningParticples(
+            root = cleanRoot,
+            form = 0,
+            thulathibab = babCode
+        ).firstOrNull()
+
+        val englishListing = verbRow?.let { EnglishVerbConjugator(it).buildAll() }
+
+
+
+
+
+
+
+
+
+            val ska = IsmZarffKabeerAdapter(mujarradListing, requireContext(),englishListing)
             recyclerView!!.adapter = ska
             recyclerView!!.setHasFixedSize(true)
             recyclerView!!.layoutManager = LinearLayoutManager(context)

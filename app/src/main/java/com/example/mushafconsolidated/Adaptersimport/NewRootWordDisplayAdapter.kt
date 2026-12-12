@@ -372,6 +372,7 @@ class NewRootWordDisplayAdapter : RecyclerView.Adapter<NewRootWordDisplayAdapter
             holder.mamaroof?.text = sagheer.madhi
             holder.mumaroof?.text = sagheer.mudharay
             holder.ismfail?.text = sagheer.ismfael
+            holder.masdar?.text =sagheer.masdar
             holder.mamajhool?.text = sagheer.madhimajhool
             holder.mumajhool?.text = sagheer.mudharaymajhool
             holder.ismmafool?.text = sagheer.ismmafool
@@ -755,7 +756,7 @@ class NewRootWordDisplayAdapter : RecyclerView.Adapter<NewRootWordDisplayAdapter
         if (isverbconjugation) {
             holder.mamaroof?.typeface = typeface
             holder.mumaroof?.typeface = typeface
-            holder.masdaro?.typeface = typeface
+            holder.masdar?.typeface = typeface
             holder.masdart?.typeface = typeface
             holder.ismfail?.typeface = typeface
             holder.mamajhool?.typeface = typeface
@@ -779,7 +780,7 @@ class NewRootWordDisplayAdapter : RecyclerView.Adapter<NewRootWordDisplayAdapter
         if (isverbconjugation) {
             holder.mamaroof?.textSize = fontsize.toFloat()
             holder.mumaroof?.textSize = fontsize.toFloat()
-            holder.masdaro?.textSize = fontsize.toFloat()
+            holder.masdar?.textSize = fontsize.toFloat()
             holder.masdart?.textSize = fontsize.toFloat()
             holder.ismfail?.textSize = fontsize.toFloat()
             holder.mamajhool?.textSize = fontsize.toFloat()
@@ -931,6 +932,7 @@ class NewRootWordDisplayAdapter : RecyclerView.Adapter<NewRootWordDisplayAdapter
         var ismzarfheader: TextView? = null
         var ismalaheader: TextView? = null
         var masdaro: TextView? = null
+        var masdar: TextView? = null
         var masdart: TextView? = null
         var babdetails: TextView? = null
         var weaknessname: TextView? = null
@@ -1001,11 +1003,11 @@ class NewRootWordDisplayAdapter : RecyclerView.Adapter<NewRootWordDisplayAdapter
             ismala = view.findViewById(R.id.ismaalatable)
             wazan = view.findViewById(R.id.wazan)
             ismfail = view.findViewById(R.id.ismfail)
-            masdaro = view.findViewById(R.id.masdar)
+            masdar = view.findViewById(R.id.masdar)
             mumaroof = view.findViewById(R.id.mumaroof)
             mamaroof = view.findViewById(R.id.mamaroof)
             ismmafool = view.findViewById(R.id.ismmafool)
-            masdart = view.findViewById(R.id.masdar2)
+            masdar = view.findViewById(R.id.masdar2)
             mumajhool = view.findViewById(R.id.mumajhool)
             mamajhool = view.findViewById(R.id.mamajhool)
             amr = view.findViewById(R.id.amr)

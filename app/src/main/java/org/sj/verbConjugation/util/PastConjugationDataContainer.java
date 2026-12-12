@@ -71,8 +71,19 @@ public class PastConjugationDataContainer {
     }
 
     public String getDpa2(UnaugmentedTrilateralRoot root) {
-        String s = dpa2List.get((Integer.parseInt(root.getConjugation()) - 1));
-        return s;
+        if (root == null || root.getConjugation() == null) {
+            return dpa2List.get(0);
+        }
+        try {
+            int conj = Integer.parseInt(root.getConjugation());
+            int index = conj - 1;
+            if (index >= 0 && index < dpa2List.size()) {
+                return dpa2List.get(index);
+            }
+        } catch (NumberFormatException e) {
+            // ignore
+        }
+        return dpa2List.get(0);
     }
 
     public String getLastDpa(int pronounIndex) {

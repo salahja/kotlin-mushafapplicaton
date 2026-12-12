@@ -13,19 +13,24 @@ import com.example.mushafconsolidated.R
 import com.example.utility.QuranGrammarApplication
 import org.sj.conjugator.interfaces.OnItemClickListener
 import org.sj.conjugator.utilities.SharedPref
+import org.sj.data.EnglishConjugationResult
 import org.sj.data.IsmZarfResult
 import org.sj.verbConjugation.IsmZarfMafalatun
 import org.sj.verbConjugation.IsmZarfMafalun
 import org.sj.verbConjugation.IsmZarfMafilun
 
-class IsmZarffKabeerAdapter(lists: IsmZarfResult?, private val context: Context) :
+class IsmZarffKabeerAdapter(
+    lists: IsmZarfResult?,
+    private val context: Context,
+    englishListing: EnglishConjugationResult?
+) :
     RecyclerView.Adapter<IsmZarffKabeerAdapter.ViewHolder>() {
     private var sharedPreferences: SharedPreferences? = null
     var bookmarkpostion = 0
     var mItemClickListener: OnItemClickListener? = null
     private var sarfSagheer = lists
     private var isTraditional = false
-
+    val engIsmZarf=  (englishListing as EnglishConjugationResult).ismZarf
     init {
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
     }
@@ -46,20 +51,7 @@ class IsmZarffKabeerAdapter(lists: IsmZarfResult?, private val context: Context)
         return ViewHolder(view)
     }
 
-    /*
-    public void onBindViewHolder(ViewHolder holder, int position) {
-        //  final List sarf = sarfSagheer.get(position);
-//        final String[] array = (String[]) sarfSagheer.get(position).toArray();
-        //   ArrayList list = sarfSagheer.get(position);
-        //    position++;
-        MadhiMaroof(holder, 0);
-        MudhariMaroof(holder, 1);
-        MadhiMajhool(holder, 2);
-        MudhariMajhool(holder, 3);
-        Amar(holder, 4);
 
-    }
-*/
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         //  final List sarf = sarfSagheer.get(position);
 //        final String[] array = (String[]) sarfSagheer.get(position).toArray();
@@ -76,7 +68,7 @@ class IsmZarffKabeerAdapter(lists: IsmZarfResult?, private val context: Context)
             ismZarfMafalun = listOf(mafalResult)
          */
 
-        Zarfmafalatun(mafalatun ,holder, 2)
+        Zarfmafalatun(mafalatun ,holder, 2,engIsmZarf)
         Zarfmafil(mafil  ,holder, 1)
             Zarfmafal(mafalun  ,holder, 0)
 
@@ -184,7 +176,12 @@ class IsmZarffKabeerAdapter(lists: IsmZarfResult?, private val context: Context)
         holder.zarfmafalunnine.text = zarfmafalunnine
     }
 
-    private fun Zarfmafalatun(mafalun: List<IsmZarfMafalatun>?, holder: ViewHolder, position: Int) {
+    private fun Zarfmafalatun(
+        mafalun: List<IsmZarfMafalatun>?,
+        holder: ViewHolder,
+        position: Int,
+        engIsmZarf1: String
+    ) {
         val zarffemone =mafalun?.get(0)?.nomsinMafalatun  //[0].toString() //String zarffemone);
         val zarffemtwo =mafalun?.get(0)?.nomdualMafalatun //[1].toString() //String zarffemtwo);
         val zarffemthree = "-" //String zarffemthree);
@@ -203,6 +200,7 @@ class IsmZarffKabeerAdapter(lists: IsmZarfResult?, private val context: Context)
         holder.zarffemseven.text = zarffemseven
         holder.zarffemeight.text = zarffemeight
         holder.zarffemnine.text = zarffemnine
+        holder.zarfMeaning?.text =engIsmZarf1
     }
 
     private fun FontSIzeSelection(holder: ViewHolder) {
@@ -370,6 +368,7 @@ class IsmZarffKabeerAdapter(lists: IsmZarfResult?, private val context: Context)
         val zarffemseven: TextView
         val zarffemeight: TextView
         val zarffemnine: TextView
+        var zarfMeaning:TextView
         val sin1: TextView
         val dual1: TextView
         val plu1: TextView
@@ -435,6 +434,7 @@ class IsmZarffKabeerAdapter(lists: IsmZarfResult?, private val context: Context)
             zarfmafalunseven = view.findViewById(R.id.zarfmafalunseven)
             zarfmafaluneight = view.findViewById(R.id.zarfmafaluneight)
             zarfmafalunnine = view.findViewById(R.id.zarfmafalunnine)
+            zarfMeaning=view.findViewById(R.id.zarfmeaning)
             view.setOnClickListener(this) // current clickListerner
             view.setOnClickListener(this) // current clickListerner
         }

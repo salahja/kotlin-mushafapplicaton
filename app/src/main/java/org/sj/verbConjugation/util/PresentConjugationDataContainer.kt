@@ -232,8 +232,9 @@ class PresentConjugationDataContainer private constructor() {
      * @return String
      */
     fun getDpr2(root: UnaugmentedTrilateralRoot): String {
-        //بسبب أن ترقيم الباب التصريفي يبدأ من الواحد على حين أن القائمة تبدأ من الصفر جرى طرح العدد واحد
-        return dpr2List[root!!.conjugation!!.toInt() - 1]
+        val conj = root.conjugation?.toIntOrNull() ?: 1
+        val index = (conj - 1).coerceIn(0, dpr2List.size - 1)
+        return dpr2List[index]
     }
 
     /**

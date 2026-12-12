@@ -8,7 +8,11 @@ class AugmentedTrilateralRoot : TrilateralRoot {
     private var c1 = 0.toChar()
     private var c2 = 0.toChar()
     private var c3 = 0.toChar()
-    var form: String? = null
+    var form: String? = "1"
+        get() {
+            val value = field
+            return if (value.isNullOrEmpty()) "1" else value
+        }
     var verbtype: String? = null
     var babname: String? = null
     fun addAugmentationFormula(formula: AugmentationFormula) {

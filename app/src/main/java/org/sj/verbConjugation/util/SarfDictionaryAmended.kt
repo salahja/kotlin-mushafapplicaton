@@ -83,62 +83,76 @@ class SarfDictionaryAmended private constructor() {
 
 
     fun getUnaugmentedTrilateralRoots(rootText: String): UnaugmentedTrilateralRoot {
-        val c1 = rootText[0]
-        val c2 = rootText[1]
-        val c3 = rootText[2]
         val utils = VerbDatabaseUtils(QuranGrammarApplication.context)
         val trimujarrad = utils.getMujarradVerbs(rootText)
         val unaugmentedTrilateralRoot = UnaugmentedTrilateralRoot()
-        //  UnaugmentedTrilateralRootTree unaugmentedRootsTree = DatabaseManager.getInstance().getUnaugmentedTrilateralRootTree(c1);
-        unaugmentedTrilateralRoot.c1 = trimujarrad!![0]!!.root[0]
-        unaugmentedTrilateralRoot.c2 = trimujarrad[0]!!.root[1]
-        unaugmentedTrilateralRoot.c3 = trimujarrad[0]!!.root[2]
-        unaugmentedTrilateralRoot.conjugation = trimujarrad[0]!!.bab
-        unaugmentedTrilateralRoot.conjugationname = trimujarrad[0]!!.babname
-        unaugmentedTrilateralRoot.verbtype = trimujarrad[0]!!.verbtype
-        unaugmentedTrilateralRoot.verb = trimujarrad[0]!!.verb
-        unaugmentedTrilateralRoot.rulename = trimujarrad[0]!!.kovname
-        val result: MutableList<UnaugmentedTrilateralRoot> = LinkedList()
-        result.add(unaugmentedTrilateralRoot)
+        if (rootText.length >= 3) {
+            unaugmentedTrilateralRoot.c1 = rootText[0]
+            unaugmentedTrilateralRoot.c2 = rootText[1]
+            unaugmentedTrilateralRoot.c3 = rootText[2]
+        }
+        if (!trimujarrad.isNullOrEmpty() && trimujarrad[0] != null) {
+            val tri = trimujarrad[0]!!
+            if (tri.root.length >= 3) {
+                unaugmentedTrilateralRoot.c1 = tri.root[0]
+                unaugmentedTrilateralRoot.c2 = tri.root[1]
+                unaugmentedTrilateralRoot.c3 = tri.root[2]
+            }
+            unaugmentedTrilateralRoot.conjugation = tri.bab ?: "1"
+            unaugmentedTrilateralRoot.conjugationname = tri.babname
+            unaugmentedTrilateralRoot.verbtype = tri.verbtype
+            unaugmentedTrilateralRoot.verb = tri.verb
+            unaugmentedTrilateralRoot.rulename = tri.kovname
+        } else {
+            unaugmentedTrilateralRoot.conjugation = "1"
+        }
         return unaugmentedTrilateralRoot
-        // return result;
     }
 
     fun getUnaugmentedTrilateralRoots(
         rootText: String,
         formula: String
     ): UnaugmentedTrilateralRoot {
-        val c1 = rootText[0]
-        val c2 = rootText[1]
-        val c3 = rootText[2]
         val utils = VerbDatabaseUtils(QuranGrammarApplication.context)
         val trimujarrad = utils.getMujarradVerbs(rootText)
         val unaugmentedTrilateralRoot = UnaugmentedTrilateralRoot()
+        if (rootText.length >= 3) {
+            unaugmentedTrilateralRoot.c1 = rootText[0]
+            unaugmentedTrilateralRoot.c2 = rootText[1]
+            unaugmentedTrilateralRoot.c3 = rootText[2]
+        }
 
-        for (tri in trimujarrad!!) {
-            if (tri!!.bab == formula) {
-                unaugmentedTrilateralRoot.c1 = tri.root[0]
-                unaugmentedTrilateralRoot.c2 = tri.root[1]
-                unaugmentedTrilateralRoot.c3 = tri.root[2]
-                unaugmentedTrilateralRoot.conjugation = tri.bab
+        if (!trimujarrad.isNullOrEmpty()) {
+            for (tri in trimujarrad) {
+                if (tri != null && tri.bab == formula) {
+                    if (tri.root.length >= 3) {
+                        unaugmentedTrilateralRoot.c1 = tri.root[0]
+                        unaugmentedTrilateralRoot.c2 = tri.root[1]
+                        unaugmentedTrilateralRoot.c3 = tri.root[2]
+                    }
+                    unaugmentedTrilateralRoot.conjugation = tri.bab ?: "1"
+                    unaugmentedTrilateralRoot.conjugationname = tri.babname
+                    unaugmentedTrilateralRoot.verbtype = tri.verbtype
+                    unaugmentedTrilateralRoot.verb = tri.verb
+                }
+            }
+            if (unaugmentedTrilateralRoot.conjugation == null && trimujarrad[0] != null) {
+                val tri = trimujarrad[0]!!
+                if (tri.root.length >= 3) {
+                    unaugmentedTrilateralRoot.c1 = tri.root[0]
+                    unaugmentedTrilateralRoot.c2 = tri.root[1]
+                    unaugmentedTrilateralRoot.c3 = tri.root[2]
+                }
+                unaugmentedTrilateralRoot.conjugation = tri.bab ?: "1"
                 unaugmentedTrilateralRoot.conjugationname = tri.babname
                 unaugmentedTrilateralRoot.verbtype = tri.verbtype
                 unaugmentedTrilateralRoot.verb = tri.verb
             }
         }
-        if (unaugmentedTrilateralRoot.conjugation == null && !trimujarrad.isEmpty()) {
-            unaugmentedTrilateralRoot.c1 = trimujarrad[0]!!.root[0]
-            unaugmentedTrilateralRoot.c2 = trimujarrad[0]!!.root[1]
-            unaugmentedTrilateralRoot.c3 = trimujarrad[0]!!.root[2]
-            unaugmentedTrilateralRoot.conjugation = trimujarrad[0]!!.bab
-            unaugmentedTrilateralRoot.conjugationname = trimujarrad[0]!!.babname
-            unaugmentedTrilateralRoot.verbtype = trimujarrad[0]!!.verbtype
-            unaugmentedTrilateralRoot.verb = trimujarrad[0]!!.verb
+        if (unaugmentedTrilateralRoot.conjugation == null) {
+            unaugmentedTrilateralRoot.conjugation = if (!formula.isNullOrEmpty()) formula else "1"
         }
-        val result: MutableList<UnaugmentedTrilateralRoot> = LinkedList()
-        result.add(unaugmentedTrilateralRoot)
         return unaugmentedTrilateralRoot
-        // return result;
     }
 
     companion object {

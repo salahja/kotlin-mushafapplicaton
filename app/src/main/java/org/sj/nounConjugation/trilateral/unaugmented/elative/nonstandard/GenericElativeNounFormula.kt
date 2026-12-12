@@ -25,8 +25,9 @@ class GenericElativeNounFormula : NounFormula {
     private var appliedNounFormula: NounFormula? = null
 
     constructor(root: UnaugmentedTrilateralRoot, suffixNo: String) {
+        val parsed = suffixNo.toIntOrNull() ?: 0
         appliedNounFormula =
-            if ((suffixNo.toInt() + 1) % 2 == 0 && (ElativeSuffixContainer.Companion.instance
+            if ((parsed + 1) % 2 == 0 && (ElativeSuffixContainer.instance
                     .isDefinite || ElativeSuffixContainer.Companion.instance.isAnnexed)
             ) {
                 NounFormula2(

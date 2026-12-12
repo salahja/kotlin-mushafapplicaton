@@ -17,10 +17,12 @@ import com.example.Constant.VERBMOOD
 import com.example.Constant.VERBTYPE
 import com.example.mushafconsolidated.R
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import database.VerbDatabaseUtils
 import org.sj.conjugator.adapter.IsmAlaSarfKabeerAdapter
 import org.sj.conjugator.utilities.GatherAll
+import org.sj.data.EnglishVerbConjugator
 import org.sj.data.IsmAlaResult
+import org.sj.data.QuranVerbPatternMapper
 
 
 class FragmentIsmIsmAla : Fragment() {
@@ -91,7 +93,7 @@ class FragmentIsmIsmAla : Fragment() {
 
     private fun setUparrays(view: View): ArrayList<ArrayList<*>> {
         if (isUnAugmented) {
-            ninitThulathiAdapter()
+            initThulathiIsmAla()
         } else {
             initMazeedAdapterNew()
         }
@@ -100,12 +102,34 @@ class FragmentIsmIsmAla : Fragment() {
     }
 
     private fun initMazeedAdapterNew() {}
-    private fun ninitThulathiAdapter() {
+    private fun initThulathiIsmAla() {
         //   OldThulathi();
         val mujarradListing: IsmAlaResult? =
             GatherAll.instance.getMujarradIsmAla(verbroot, unaugmentedFormula)
 
-            val ska = IsmAlaSarfKabeerAdapter(mujarradListing, requireContext())
+        val cleanRoot = (verbroot ?: "")
+            .replace("\\s+".toRegex(), "")
+            .replace('أ', 'ء')
+            .replace('إ', 'ء')
+            .replace('آ', 'ء')
+        val newsarf = true
+
+
+        val babCode = QuranVerbPatternMapper.toThulathiBab(unaugmentedFormula)
+        val utils = VerbDatabaseUtils(requireContext())
+        val verbRow = utils.getRootMeaningParticples(
+            root = cleanRoot,
+            form = 0,
+            thulathibab = babCode
+        ).firstOrNull()
+
+        val englishListing = verbRow?.let { EnglishVerbConjugator(it).buildAll() }
+
+
+
+
+
+        val ska = IsmAlaSarfKabeerAdapter(mujarradListing, englishListing,requireContext())
             recyclerView!!.adapter = ska
             recyclerView!!.setHasFixedSize(true)
             recyclerView!!.layoutManager = LinearLayoutManager(context)

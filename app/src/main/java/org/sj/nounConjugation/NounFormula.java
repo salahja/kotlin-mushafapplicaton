@@ -25,8 +25,19 @@ public abstract class NounFormula {
 
     public NounFormula(UnaugmentedTrilateralRoot root, String suffixNo) {
         this.root = root;
-        this.suffixNo = Integer.parseInt(suffixNo) + 1;
-        suffix = GenericNounSuffixContainer.getInstance().get(this.suffixNo - 1);
+        int parsedSuffix = 0;
+        if (suffixNo != null) {
+            try {
+                parsedSuffix = Integer.parseInt(suffixNo);
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        this.suffixNo = parsedSuffix + 1;
+        try {
+            suffix = GenericNounSuffixContainer.getInstance().get(this.suffixNo - 1);
+        } catch (Exception e) {
+            suffix = "";
+        }
     }
 
     public abstract String form();
